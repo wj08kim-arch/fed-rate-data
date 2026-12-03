@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>회원 탈퇴 · Delete account</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icons/192.png">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<!-- 웹에서 회원 탈퇴 (앱을 설치하지 않아도). Google Play '계정 삭제 요청 주소' 요건.
+     로그인 → 확인 → supabase/account.sql 의 delete_my_account(): 계정과 알림·이메일 설정, 가격 알림, PRO 권한이 함께 지워진다. -->
+<main class="wrap gate">
+  <section class="card gate-card">
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="lead"></p>
+    <ul class="plain" data-t="what"></ul>
+    <form class="authf" id="f">
+      <label for="em" data-t="email"></label>
+      <input id="em" name="email" type="email" autocomplete="email" required placeholder="name@example.com">
+      <label for="pw" data-t="pw"></label>
+      <input id="pw" name="password" type="password" autocomplete="current-password" required>
+      <label class="del-ok"><input type="checkbox" id="ok" required> <span data-t="ok"></span></label>
+      <div class="btn-row"><button type="submit" class="refresh gate-go danger" id="go" data-t="go"></button></div>
+    </form>
+    <p class="note" id="msg" role="status" aria-live="polite"></p>
+    <p class="note" data-t="help"></p>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+(function () {
+  var ko = /^ko/i.test(navigator.language || "");
+  var T = {
+    title: ["회원 탈퇴", "Delete your account"],
+    lead: ["연준 금리 전망 계정을 지웁니다. 앱이 없어도 여기서 할 수 있습니다.", "Delete your Fed Rate Outlook account. You can do this here without the app."],
+    what: ["<li>계정(이메일·비밀번호)과 PRO 이용 권한</li><li>휴대폰 알림 설정, 주간 이메일 설정, 가격 알림</li><li>바로 지워지며 되돌릴 수 없습니다. 같은 이메일로 다시 가입할 수는 있습니다.</li>",
+           "<li>Your account (email and password) and PRO access</li><li>Phone alert settings, weekly email setting and price alerts</li><li>Deleted immediately and permanently. You can sign up again with the same email.</li>"],
+    email: ["이메일", "Email"], pw: ["비밀번호", "Password"],
+    ok: ["위 내용을 확인했고 계정을 지웁니다", "I understand and want to delete my account"],
+    go: ["계정 지우기", "Delete account"],
+    help: ["앱스토어에서 결제한 구독은 탈퇴만으로 해지되지 않습니다. 각 스토어의 구독 관리에서 먼저 해지하세요. 비밀번호를 잊었다면 앱의 '비밀번호를 잊었어요'로 다시 설정한 뒤 진행하세요.",
+           "Subscriptions bought through an app store are not cancelled by deleting your account; cancel them in the store first. Forgot your password? Reset it with 'Forgot password' in the app, then come back."],
+    busy: ["처리 중…", "Working…"],
+    done: ["탈퇴가 끝났습니다. 그동안 이용해 주셔서 감사합니다.", "Your account has been deleted. Thank you for using the app."],
+    bad: ["이메일 또는 비밀번호가 맞지 않습니다.", "Wrong email or password."],
+    fail: ["탈퇴하지 못했습니다. 잠시 뒤 다시 시도해 주세요.", "Couldn't delete the account. Please try again shortly."]
+  };
+  var tr = function (k) { return T[k][ko ? 0 : 1]; };
+  document.documentElement.lang = ko ? "ko" : "en";
+  document.querySelectorAll("[data-t]").forEach(function (e) { e.innerHTML = tr(e.getAttribute("data-t")); });
+  var SB = window.FED_SUPABASE || {}, base = (SB.url || "").replace(/\/$/, "");
+  var msg = document.getElementById("msg"), go = document.getElementById("go");
+  var call = function (path, body, tok) {
+    var h = { apikey: SB.anon, "Content-Type": "application/json" };
+    if (tok) h.Authorization = "Bearer " + tok;
+    return fetch(base + path, { method: "POST", headers: h, body: JSON.stringify(body || {}) });
+  };
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!document.getElementById("ok").checked) return;
+    go.disabled = true; msg.className = "note"; msg.textContent = tr("busy");
+    call("/auth/v1/token?grant_type=password", { email: document.getElementById("em").value.trim(), password: document.getElementById("pw").value })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.access_token) throw "bad"; return j.access_token; }); })
+      .then(function (tok) { return call("/rest/v1/rpc/delete_my_account", {}, tok).then(function (r) { if (!r.ok) throw "fail"; }); })
+      .then(function () { document.getElementById("f").hidden = true; msg.textContent = tr("done"); },
+            function (err) { go.disabled = false; msg.className = "note warn"; msg.textContent = tr(err === "bad" ? "bad" : "fail"); });
+  });
+})();
+</script>
+</body>
+</html>

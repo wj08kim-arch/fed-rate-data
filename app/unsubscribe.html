@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>수신 거부 · Unsubscribe</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icons/192.png">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<!-- 주간 이메일 맨 아래 링크로 열린다: unsubscribe.html?t=수신거부표 → supabase/mail.sql 의 unsubscribe_weekly(t). 로그인 필요 없음. -->
+<main class="wrap gate">
+  <section class="card gate-card">
+    <h1 data-t="title"></h1>
+    <p class="lead-p" id="msg" role="status" aria-live="polite"></p>
+    <p class="note" data-t="help"></p>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+(function () {
+  var ko = /^ko/i.test(navigator.language || "");
+  var T = {
+    title: ["주간 요약 이메일 수신 거부", "Unsubscribe from the weekly email"],
+    busy: ["처리 중…", "Working…"],
+    done: ["주간 요약 이메일을 더 이상 보내지 않습니다.", "You won't receive the weekly summary email any more."],
+    bad: ["링크가 올바르지 않거나 만료되었습니다. 앱의 메뉴 → 설정 → 알림에서 '주간 요약 이메일'을 끌 수 있습니다.", "This link isn't valid. You can turn off 'Weekly summary email' in the app under Menu → Settings → Notifications."],
+    fail: ["처리하지 못했습니다. 잠시 뒤 다시 열어 주세요.", "Something went wrong. Please open the link again shortly."],
+    help: ["다시 받으려면 앱의 메뉴 → 설정 → 알림에서 켜면 됩니다. 휴대폰 알림 설정은 바뀌지 않습니다.", "To get it again, turn it on in the app under Menu → Settings → Notifications. Phone alerts are not affected."]
+  };
+  var tr = function (k) { return T[k][ko ? 0 : 1]; };
+  document.documentElement.lang = ko ? "ko" : "en";
+  document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = tr(e.getAttribute("data-t")); });
+  var msg = document.getElementById("msg"), SB = window.FED_SUPABASE || {};
+  var t = new URLSearchParams(location.search).get("t") || "";
+  if (!/^[0-9a-f-]{36}$/i.test(t)) { msg.textContent = tr("bad"); return; }
+  msg.textContent = tr("busy");
+  fetch((SB.url || "").replace(/\/$/, "") + "/rest/v1/rpc/unsubscribe_weekly", {
+    method: "POST", headers: { apikey: SB.anon, "Content-Type": "application/json" }, body: JSON.stringify({ t: t })
+  }).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function (ok) { msg.textContent = tr(ok === true ? "done" : "bad"); }, function () { msg.textContent = tr("fail"); });
+})();
+</script>
+</body>
+</html>
