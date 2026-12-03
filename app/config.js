@@ -9,3 +9,6 @@ window.FED_SUPABASE = { url: "https://nvouzmoljfpxgmjhgydg.supabase.co", anon: "
 
 // 휴대폰 푸시 알림 공개 키 (공개해도 되는 값). 짝이 되는 개인 키는 GitHub Secrets의 VAPID_PRIVATE_KEY에만 있다.
 window.FED_VAPID_PUBLIC = "BA9XvJm_-Vi6WcsKmLZHVFeoVswpDJe9-qMYdVN9h5PjMYgHkfbV9oSfxC5nDhlzKtORHKRedeRD_b7eF5OAQik";
+
+window.FED_DATA_URL = "latest.json";
+window.FED_RESET_URL = location.origin + location.pathname.replace(/[^/]*$/, "");
