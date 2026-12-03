@@ -42,8 +42,8 @@
     indTip: { ko: "{n}: 점수 {s} · 평시평균 {m}", en: "{n}: score {s} · 1995–2019 avg {m}" },
     restricted: { ko: "출처 {s} · 원본 수치 비공개", en: "Source: {s} · raw value not shown" },
     offline: { ko: "오프라인 · 마지막으로 받은 데이터", en: "Offline · showing last downloaded data" },
-    disc1: { ko: "과거 데이터로 계산한 통계 추정이며 인과관계나 미래 결과를 보장하지 않습니다. 투자 권유가 아닙니다.",
-             en: "A statistical estimate from historical data. It does not imply causation or guarantee future outcomes, and it is not investment advice." },
+    disc1: { ko: "공개 경제 데이터로 계산한 일반 정보·통계 추정입니다. 인과관계나 미래 결과를 보장하지 않으며, 특정 금융상품의 매수·매도 권유나 개인별 투자 자문이 아닙니다. 투자 판단과 그 책임은 이용자 본인에게 있습니다.",
+             en: "General information and statistical estimates from public economic data. They do not imply causation or guarantee future outcomes, and they are not a recommendation to buy or sell any financial product or personal investment advice. Investment decisions and their consequences are your own." },
     disc2: { ko: "2년물 금리에는 기간 프리미엄이 섞여 있어 순수한 금리 기대가 아닙니다. 정책준칙은 중립금리·자연실업률 가정에 따라 달라집니다.",
              en: "The 2-yr yield includes a term premium, so it is not a pure rate expectation. Policy rules depend on neutral-rate and natural-unemployment assumptions." },
     loading: { ko: "데이터를 불러오는 중…", en: "Loading data…" },
@@ -85,14 +85,14 @@
     proIntro: { ko: "유명 경제학자들의 금리 공식이 지금 무엇을 가리키는지, 그리고 과거에 얼마나 맞혔는지입니다.",
                 en: "What famous economists' rate formulas point to now, and how often they were right before." },
     ours: { ko: "우리 공식", en: "Our formula" },
-    oursSub: { ko: "아래 {n}개 공식의 신호를 과거 적중률만큼 가중해 합친 결과입니다.", en: "Combines the {n} formulas below, weighted by their past hit rates." },
+    oursSub: { ko: "아래 {n}개 공식의 신호를 과거 일치율만큼 가중해 합친 결과입니다.", en: "Combines the {n} formulas below, weighted by their past hit rates." },
     agree: { ko: "{a}/{n}개 공식이 같은 방향", en: "{a} of {n} formulas agree" },
-    howScoredSt: { ko: "적중률 = 6개월 안 MAS 결정 방향(조이기·유지·풀기)을 맞힌 비율 · {since}년 이후 매달 평가",
+    howScoredSt: { ko: "일치율 = 6개월 안 MAS 결정 방향(조이기·유지·풀기)을 맞힌 비율 · {since}년 이후 매달 평가",
                    en: "Hit rate = share of months that called the direction of MAS decisions over the next 6 months (tighten, hold, ease) · scored monthly since {since}" },
-    howScored: { ko: "적중률 = 6개월 뒤 금리 방향(인상·동결·인하)을 맞힌 비율 · {since}년 이후 매달 평가",
+    howScored: { ko: "일치율 = 6개월 뒤 금리 방향(인상·동결·인하)을 맞힌 비율 · {since}년 이후 매달 평가",
                  en: "Hit rate = share of months the rate direction six months later (hike, hold, cut) was called right · monthly since {since}" },
     colWho: { ko: "", en: "" },
-    colAll: { ko: "전체 적중률", en: "Hit rate (all)" },
+    colAll: { ko: "전체 일치율", en: "Hit rate (all)" },
     colRecent: { ko: "최근 10년", en: "Last 10 years" },
     simpleAvg: { ko: "단순 평균", en: "Simple average" },
     alwaysHold: { ko: "항상 '동결'", en: "Always 'hold'" },
@@ -101,14 +101,14 @@
     honestBetter: { ko: "가중치를 준 쪽이 단순 평균보다 전체 {a}%p, 최근 10년 {b}%p 더 맞혔습니다. 과거 성적이라 앞으로도 그렇다는 보장은 없어 둘을 함께 보여 줍니다.",
                     en: "Weighting beat the simple average by {a}pp overall and {b}pp over the last 10 years. That's past performance, so we show both." },
     folders: { ko: "폴더", en: "Folders" },
-    hitShort: { ko: "적중 {v}", en: "Hit {v}" },
+    hitShort: { ko: "일치 {v}", en: "Hit {v}" },
     back: { ko: "← 폴더 목록", en: "← All folders" },
     recNow: { ko: "공식이 말하는 적정 금리", en: "Rate the formula suggests" },
     rateNow: { ko: "현재 금리", en: "Current rate" },
     signalNow: { ko: "6개월 신호", en: "6-month signal" },
-    sAll: { ko: "전체 적중률", en: "Hit rate (all)" },
-    sRecent: { ko: "최근 10년 적중률", en: "Hit rate, last 10 yrs" },
-    sMove: { ko: "'움직여라' 신호 적중", en: "When it said 'move'" },
+    sAll: { ko: "전체 일치율", en: "Hit rate (all)" },
+    sRecent: { ko: "최근 10년 일치율", en: "Hit rate, last 10 yrs" },
+    sMove: { ko: "'움직여라' 신호 일치", en: "When it said 'move'" },
     sMoveN: { ko: "{n}회 중", en: "of {n} calls" },
     sMae: { ko: "실제 금리와 평균 차이", en: "Avg gap to actual rate" },
     chartT: { ko: "공식 vs 실제 금리", en: "Formula vs. actual rate" },
@@ -227,8 +227,8 @@
     return t(UI.honest);
   }
   function proDisc() {
-    if (view.tab === "assets" || view.tab === "fxpro") return t({ ko: "과거 값은 최종 수정치 기준입니다. 과거 성적은 미래 수익을 보장하지 않으며, 투자 권유가 아닙니다.",
-                                              en: "History uses revised data. Past performance doesn't guarantee future returns. Not investment advice." });
+    if (view.tab === "assets" || view.tab === "fxpro") return t({ ko: "과거 값은 최종 수정치 기준입니다. 과거 성적은 미래 수익을 보장하지 않으며, 매수·매도 권유나 투자 자문이 아닙니다.",
+                                              en: "History uses revised data. Past performance doesn't guarantee future returns. Not a recommendation to buy or sell, and not investment advice." });
     var r = curRegion(), b = r !== "us" && pro && pro[r] && pro[r].bank;
     return t(UI.proDisc, { bank: b ? b.ko : r === "kr" ? "한국은행" : r === "sg" ? "싱가포르 통화청(MAS)" : "연준",
                            bankEn: b ? b.en : r === "kr" ? "the Bank of Korea" : r === "sg" ? "MAS" : "the Fed" });
@@ -611,14 +611,14 @@
     var SIGT = function (v) { return v == null ? "–" : chip(v, false); };
     var head = '<h3 class="cal-h3">' + t({ ko: "우리 전망 vs 실제 결과", en: "Our calls vs. actual decisions" }) + "</h3>";
     if (!r.items || !r.items.length) {
-      return head + '<p class="note">' + t({ ko: "결정 전날까지 나와 있던 우리 전망과 실제 결정을 매번 기록합니다. 기록은 " + (r.since || "–") + "부터 모으고 있고, 아직 그 뒤에 결정이 없었습니다. 결정이 나오면 여기에 적중·빗나감이 쌓입니다.",
+      return head + '<p class="note">' + t({ ko: "결정 전날까지 나와 있던 우리 전망과 실제 결정을 매번 기록합니다. 기록은 " + (r.since || "–") + "부터 모으고 있고, 아직 그 뒤에 결정이 없었습니다. 결정이 나오면 여기에 일치·빗나감이 쌓입니다.",
         en: "Each decision is scored against the call we had the day before. Records start " + (r.since || "–") + "; no decision has happened since. Hits and misses will appear here." }) + "</p>";
     }
     var tr = r.items.slice(0, 12).map(function (x) {
-      var res = x.hit == null ? '<span class="lab">' + t({ ko: "결과 확인 중", en: "Pending" }) + "</span>" : x.hit ? '<b class="hit">' + t({ ko: "적중", en: "Hit" }) + "</b>" : '<span class="miss">' + t({ ko: "빗나감", en: "Miss" }) + "</span>";
+      var res = x.hit == null ? '<span class="lab">' + t({ ko: "결과 확인 중", en: "Pending" }) + "</span>" : x.hit ? '<b class="hit">' + t({ ko: "일치", en: "Hit" }) + "</b>" : '<span class="miss">' + t({ ko: "불일치", en: "Miss" }) + "</span>";
       return "<tr><td>" + esc(x.date) + "</td><td>" + t(x.name) + "</td><td>" + SIGT(x.call) + (x.call_p ? ' <span class="lab">' + pct(x.call_p) + "</span>" : "") + "</td><td>" + SIGT(x.actual) + '</td><td class="n">' + res + "</td></tr>";
     }).join("");
-    return head + (r.n ? '<p class="sub">' + t({ ko: r.n + "번 중 " + Math.round(r.hit * r.n) + "번 적중 (" + pct(r.hit) + ")", en: Math.round(r.hit * r.n) + " of " + r.n + " right (" + pct(r.hit) + ")" }) + "</p>" : "") +
+    return head + (r.n ? '<p class="sub">' + t({ ko: r.n + "번 중 " + Math.round(r.hit * r.n) + "번 일치 (" + pct(r.hit) + ")", en: Math.round(r.hit * r.n) + " of " + r.n + " right (" + pct(r.hit) + ")" }) + "</p>" : "") +
       '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "결정일", en: "Date" }) + "</th><th>" + t({ ko: "중앙은행", en: "Bank" }) + "</th><th>" + t({ ko: "우리 전망", en: "Our call" }) + "</th><th>" + t({ ko: "실제", en: "Actual" }) + '</th><th class="n">' + t({ ko: "결과", en: "Result" }) + "</th></tr></thead><tbody>" + tr + "</tbody></table></div>" +
       '<p class="note">' + t({ ko: "미국은 다음 FOMC 확률 1위, 한국·유럽·일본·스위스는 적정금리 방향 신호를 결정 전날 기준으로 채점합니다. 이 나라들은 금리 통계가 월별이라 결과가 몇 주 늦게 확인될 수 있습니다.",
         en: "US: the top next-FOMC outcome; Korea, euro area, Japan, Switzerland: the fair-rate signal, both as of the day before. Those rates are monthly statistics, so results can take a few weeks to confirm." }) + "</p>";
@@ -664,7 +664,7 @@
   var NOTIF_KEY = "fed-dash-notif";
   var NOTIF_KINDS = [
     ["eve", { ko: "금리 결정 하루 전", en: "The day before a rate decision" }],
-    ["res", { ko: "결정 결과 (우리 전망 적중 여부)", en: "Decision results (and whether our call was right)" }],
+    ["res", { ko: "결정 결과 (우리 전망 일치 여부)", en: "Decision results (and whether our call was right)" }],
     ["odds", { ko: "연준 전망이 크게 바뀔 때", en: "When the Fed outlook shifts a lot" }],
     ["flash", { ko: "미국 물가·고용 지표 발표 직후", en: "Right after US inflation and jobs releases" }],
     ["week", { ko: "월요일 주간 요약", en: "Monday weekly summary" }]
@@ -763,8 +763,8 @@
       '<p class="note">' + t(auth.member ? { ko: "PRO 회원", en: "PRO member" } : { ko: "무료 회원", en: "Free member" }) + "</p>" +
       '<div class="btn-row"><button type="button" class="refresh" data-auth="logout">' + t({ ko: "로그아웃", en: "Sign out" }) + "</button></div></section>" +
       '<section class="card danger"><h2>' + t({ ko: "회원 탈퇴", en: "Delete account" }) + '</h2><p class="sub">' +
-      t({ ko: "탈퇴하면 계정과 함께 휴대폰 알림 설정, 목표가 알림, 주간 이메일 설정, PRO 이용 권한이 모두 바로 삭제되고 되돌릴 수 없습니다. 같은 이메일로 다시 가입할 수는 있습니다.",
-          en: "Deleting your account immediately removes it along with your phone alerts, target-price alerts, weekly email setting and PRO access. This can't be undone. You can sign up again with the same email." }) + "</p>" +
+      t({ ko: "탈퇴하면 계정과 함께 휴대폰 알림 설정, 가격 알림, 주간 이메일 설정, PRO 이용 권한이 모두 바로 삭제되고 되돌릴 수 없습니다. 같은 이메일로 다시 가입할 수는 있습니다.",
+          en: "Deleting your account immediately removes it along with your phone alerts, price alerts, weekly email setting and PRO access. This can't be undone. You can sign up again with the same email." }) + "</p>" +
       '<label class="del-ok"><input type="checkbox" data-delok' + (del.ok ? " checked" : "") + "> <span>" + t({ ko: "모든 정보가 삭제되는 것을 이해했습니다.", en: "I understand everything will be deleted." }) + "</span></label>" +
       (del.msg ? '<p class="note warn">' + t(del.msg) + "</p>" : "") +
       '<div class="btn-row"><button type="button" class="refresh del-go" data-delgo' + (del.ok && !del.busy ? "" : " disabled") + ">" +
@@ -783,7 +783,7 @@
       return unsub;
     }).then(function () {
       try { localStorage.removeItem(NOTIF_KEY); } catch (e) {}
-      saveSession(null); pro = null; auth.member = null; auth.admin = false; push.on = false; mail.on = null;
+      saveSession(null); pro = null; auth.member = null; auth.admin = false; auth.adminOk = false; push.on = false; mail.on = null;
       del.busy = false; del.ok = false; view.tab = "all";
       auth.step = "signin"; auth.msgOk = true; auth.msg = { ko: "탈퇴가 끝났습니다. 그동안 이용해 주셔서 감사합니다.", en: "Your account has been deleted. Thank you for using the app." };
       render(); scrollTo(0, 0);
@@ -791,7 +791,7 @@
       del.busy = false; del.msg = { ko: "탈퇴하지 못했습니다. 잠시 뒤 다시 시도하거나 관리자에게 알려 주세요.", en: "Couldn't delete the account. Try again shortly or contact the admin." }; render();
     });
   }
-  // ---------- 목표가 알림 (supabase/account.sql 의 price_alerts · fed_model/push_send.py 가 확인해 휴대폰 알림) ----------
+  // ---------- 가격 알림 (supabase/account.sql 의 price_alerts · fed_model/push_send.py 가 확인해 휴대폰 알림) ----------
   var ALERT_ITEMS = [
     { k: "fx:USD/KRW", n: { ko: "원/달러 (USD/KRW)", en: "USD/KRW" } }, { k: "fx:EUR/KRW", n: { ko: "원/유로 (EUR/KRW)", en: "EUR/KRW" } },
     { k: "fx:JPY/KRW@100", n: { ko: "원/100엔 (JPY/KRW)", en: "100 JPY/KRW" } }, { k: "fx:CNY/KRW", n: { ko: "원/위안 (CNY/KRW)", en: "CNY/KRW" } },
@@ -837,7 +837,7 @@
   function alertAdd() {
     var v = parseFloat(String(alerts.target).replace(/,/g, ""));
     if (!(v > 0)) { alerts.msg = { ko: "목표 값을 숫자로 넣어 주세요.", en: "Enter a target number." }; render(); return; }
-    if ((alerts.rows || []).length >= 10) { alerts.msg = { ko: "목표가 알림은 10개까지 만들 수 있습니다.", en: "You can have up to 10 alerts." }; render(); return; }
+    if ((alerts.rows || []).length >= 10) { alerts.msg = { ko: "가격 알림은 10개까지 만들 수 있습니다.", en: "You can have up to 10 alerts." }; render(); return; }
     freshToken().then(function (tok) {
       alertsCall("/rest/v1/price_alerts", { method: "POST", body: { user_id: jwtSub(tok), item: alerts.item, op: alerts.op, target: v } });
       alerts.target = "";
@@ -847,7 +847,7 @@
     if (!serverOn() || !auth.session) return "";
     alertsLoad();
     var it = alertItem(alerts.item) || ALERT_ITEMS[0], now = alertNow(it.k);
-    var opts = ALERT_ITEMS.filter(function (x) { return !x.pro || pro; }).map(function (x) {
+    var opts = ALERT_ITEMS.filter(function (x) { return !x.pro || (pro && pro[x.k]); }).map(function (x) {
       return '<option value="' + x.k + '"' + (x.k === it.k ? " selected" : "") + ">" + esc(tt(x.n)) + "</option>";
     }).join("");
     var rows = (alerts.rows || []).map(function (a) {
@@ -859,7 +859,7 @@
         '<span class="he-ctl">' + (a.fired_at ? '<button type="button" class="tgl" data-alrearm="' + a.id + '">' + t({ ko: "다시 켜기", en: "Re-arm" }) + "</button>" : "") +
         '<button type="button" class="tgl" data-aldel="' + a.id + '" aria-label="' + esc(tt({ ko: "삭제", en: "Delete" })) + '">✕</button></span></li>';
     }).join("");
-    return '<section class="card"><h2>' + t({ ko: "목표가 알림", en: "Target-price alerts" }) + '</h2><p class="sub">' +
+    return '<section class="card"><h2>' + t({ ko: "가격 알림", en: "Price alerts" }) + '</h2><p class="sub">' +
       t({ ko: "정한 값에 닿으면 휴대폰 알림을 한 번 보내 드립니다. 환율은 하루 한 번(아침 업데이트), 금·유가·S&P 500은 3시간마다 확인합니다. 휴대폰 알림을 켠 기기로 갑니다.",
           en: "We send one phone notification when the value is reached. Currencies are checked once a day (morning update); gold, oil and the S&P 500 every three hours. Alerts go to devices with phone notifications on." }) + "</p>" +
       '<div class="al-form"><label><span>' + t({ ko: "항목", en: "Item" }) + '</span><select data-alitem>' + opts + "</select></label>" +
@@ -902,7 +902,7 @@
   function alertBox() {
     if (!extOn()) return phonePushBox();
     return '<section class="card alertbox"><div><h2>' + t({ ko: "알림", en: "Alerts" }) + '</h2><p class="sub">' +
-      t({ ko: "금리 결정 하루 전, 결정 결과(우리 전망 적중 여부), 연준 전망이 크게 바뀔 때, 미국 물가·고용 지표가 나온 직후, 그리고 매주 월요일 주간 요약을 알려 드립니다. 툴바 아이콘에는 다음 결정까지 남은 날(D-day)이 표시됩니다. ★로 고정한 나라를 우선으로 봅니다.",
+      t({ ko: "금리 결정 하루 전, 결정 결과(우리 전망 일치 여부), 연준 전망이 크게 바뀔 때, 미국 물가·고용 지표가 나온 직후, 그리고 매주 월요일 주간 요약을 알려 드립니다. 툴바 아이콘에는 다음 결정까지 남은 날(D-day)이 표시됩니다. ★로 고정한 나라를 우선으로 봅니다.",
           en: "We notify you the day before each rate decision, when results come in (and whether our call was right), when the Fed outlook shifts a lot, right after US inflation and jobs releases, and with a weekly summary on Mondays. The toolbar icon shows days to the next decision. Starred countries come first." }) +
       '</p></div><button type="button" class="tgl" data-alerts aria-pressed="' + ext.alerts + '">' + t(ext.alerts ? { ko: "켜짐", en: "On" } : { ko: "꺼짐", en: "Off" }) + "</button></section>";
   }
@@ -1013,7 +1013,7 @@
       var done = r.items.filter(function (x) { return x.hit != null; }), hit = done.filter(function (x) { return x.hit; }).length;
       var last = r.items.filter(function (x) { return x.actual != null; })[0];
       return miniCard("record", { ko: "우리 전망 vs 실제 결과", en: "Our calls vs. actual decisions" },
-        '<p class="mini-line">' + (done.length ? t({ ko: done.length + "번 중 " + hit + "번 적중", en: hit + " of " + done.length + " right" }) : t({ ko: "아직 채점할 결정이 없습니다", en: "No decisions scored yet" })) +
+        '<p class="mini-line">' + (done.length ? t({ ko: done.length + "번 중 " + hit + "번 일치", en: hit + " of " + done.length + " right" }) : t({ ko: "아직 채점할 결정이 없습니다", en: "No decisions scored yet" })) +
         (last ? ' <span class="lab">· ' + t(last.name) + " " + mdS(last.date) + " " + chip(last.actual, false) + "</span>" : "") + "</p>");
     },
     releases: function () {
@@ -1448,7 +1448,7 @@
   function P() { var r = curRegion(); return r === "us" || NOTE_REGIONS[r] ? pro : pro[r]; }
   function howScoredTxt(rg) {
     var since = rg.since.slice(0, 4);
-    if (rg.mode === "asset") return t({ ko: "적중률 = 6개월 뒤 가격 방향(±" + rg.meta.thresh + "% 넘게 오르면 상승, 내리면 하락, 그 사이 보합)을 맞힌 비율 · " + since + "년 이후 매달 평가",
+    if (rg.mode === "asset") return t({ ko: "일치율 = 6개월 뒤 가격 방향(±" + rg.meta.thresh + "% 넘게 오르면 상승, 내리면 하락, 그 사이 보합)을 맞힌 비율 · " + since + "년 이후 매달 평가",
                                         en: "Hit rate = share of months that called the price direction six months out (beyond ±" + rg.meta.thresh + "% = rise or fall, else flat) · scored monthly since " + since });
     return t(rg.mode === "stance" ? UI.howScoredSt : UI.howScored, { since: since });
   }
@@ -1576,7 +1576,7 @@
 
   // 지금과 가장 비슷했던 과거 (analogs.py)
   // PRO 전체: 세 폴더의 지금 신호를 한 화면에 (각 줄을 누르면 그 폴더로)
-  // 신호 신뢰도: 최근 10년 '우리 공식' 적중률이 단순 기준(항상 동결/보합·항상 상승)보다 얼마나 나은지,
+  // 신호 신뢰도: 최근 10년 '우리 공식' 일치율이 단순 기준(항상 동결/보합·항상 상승)보다 얼마나 나은지,
   // (자산·환율) 과거 같은 신호 뒤 실제로 그 방향으로 간 비율이 평소보다 높은지로 강함·보통·약함을 매긴다.
   function sigGrade(p) {
     if (!p || !p.ours || !p.ours.score_recent) return null;
@@ -1589,7 +1589,7 @@
     }
     var lv = edge >= 0.05 && (lift == null || (lift >= 0.05 && n >= 30)) ? "strong" : (edge < 0 || (lift != null && (lift < 0 || n < 20))) ? "weak" : "mid";
     var L = { strong: { ko: "신뢰 높음", en: "Strong" }, mid: { ko: "신뢰 보통", en: "Moderate" }, weak: { ko: "참고용", en: "Weak" } }[lv];
-    var whyP = { ko: "최근 10년 적중 " + pct(hr) + " (단순 기준보다 " + (edge >= 0 ? "+" : "") + Math.round(edge * 100) + "%p)" + (lift != null ? " · 같은 신호 뒤 그 방향 " + pct(o.same[o.signal > 0 ? "up" : o.signal < 0 ? "down" : "flat"]) + " (평소 " + pct(o.all[o.signal > 0 ? "up" : o.signal < 0 ? "down" : "flat"]) + ")" : ""),
+    var whyP = { ko: "최근 10년 일치 " + pct(hr) + " (단순 기준보다 " + (edge >= 0 ? "+" : "") + Math.round(edge * 100) + "%p)" + (lift != null ? " · 같은 신호 뒤 그 방향 " + pct(o.same[o.signal > 0 ? "up" : o.signal < 0 ? "down" : "flat"]) + " (평소 " + pct(o.all[o.signal > 0 ? "up" : o.signal < 0 ? "down" : "flat"]) + ")" : ""),
                   en: "Last 10y hit " + pct(hr) + " (" + (edge >= 0 ? "+" : "") + Math.round(edge * 100) + "pp vs. naive)" + (lift != null ? " · went that way " + pct(o.same[o.signal > 0 ? "up" : o.signal < 0 ? "down" : "flat"]) + " after this signal (usually " + pct(o.all[o.signal > 0 ? "up" : o.signal < 0 ? "down" : "flat"]) + ")" : "") };
     var why = t(whyP);
     return { lv: lv, html: '<span class="grade g-' + lv + '"' + tipAttr(L.ko + " · " + whyP.ko, L.en + " · " + whyP.en) + ">" + t(L) + "</span>", why: why };
@@ -1620,7 +1620,7 @@
       var v = sg > 0 ? o.same.up : sg < 0 ? o.same.down : o.same.flat;
       return t({ ko: "그대로 간 비율 " + pct(v), en: pct(v) + " went that way" });
     };
-    var hit = function (sc) { return sc && sc.hit != null ? t({ ko: "적중 " + pct(sc.hit), en: pct(sc.hit) + " hit" }) : ""; };
+    var hit = function (sc) { return sc && sc.hit != null ? t({ ko: "일치 " + pct(sc.hit), en: pct(sc.hit) + " hit" }) : ""; };
     // 1) 경제학자 신호 (나라별 '우리 공식')
     var regs = [["us", pro], ["kr", pro.kr], ["ea", pro.ea], ["jp", pro.jp], ["ch", pro.ch], ["sg", pro.sg]].filter(function (x) { return x[1] && x[1].ours && x[1].ours.now; });
     var nameOf = {}; REGIONS.forEach(function (x) { nameOf[x[0]] = x[1]; });
@@ -1647,8 +1647,8 @@
     if (an && an.top && an.top.length) {
       var av = an.top10_avg || {}, f = function (k, u) { var v = av[k] && av[k].mean; return v == null ? "–" : num(v, u === "%" ? 1 : 2, true) + (u === "%" ? "%" : "%p"); };
       anH = row("pro:us", { ko: "가장 비슷했던 때: " + an.top[0].month, en: "Closest match: " + an.top[0].month }, "", "",
-        t({ ko: "비슷한 10개 시기의 " + an.horizon + "개월 뒤 평균 — 금리 " + f("rate", "p") + " · 금 " + f("gold", "%") + " · S&P " + f("spx", "%"),
-            en: "Avg. " + an.horizon + " months after the 10 closest — rate " + f("rate", "p") + " · gold " + f("gold", "%") + " · S&P " + f("spx", "%") }));
+        t({ ko: "비슷한 10개 시기의 " + an.horizon + "개월 뒤 평균 — 금리 " + f("rate", "p") + " · 금 " + f("gold", "%") + (av.spx && av.spx.n ? " · S&P " + f("spx", "%") : ""),
+            en: "Avg. " + an.horizon + " months after the 10 closest — rate " + f("rate", "p") + " · gold " + f("gold", "%") + (av.spx && av.spx.n ? " · S&P " + f("spx", "%") : "") }));
     }
     // 5) 연준 위원 성향
     var ms = pro.members, mH = "";
@@ -1664,10 +1664,10 @@
       card({ ko: "환율 6개월 전망", en: "Currencies: six-month outlook" }, null, fxs) +
       card({ ko: "미국 참고", en: "US extras" }, null, anH + mH) +
       '<section class="card">' + detailsBlock({ ko: "이 화면 읽는 법", en: "How to read this screen" }, [
-        [{ ko: "경제학자 신호", en: "Economist signals" }, { ko: "나라마다 유명 경제학자 금리 공식들을 합친 '우리 공식'이 지금 가리키는 방향입니다. 신뢰도는 최근 10년 적중률이 '항상 동결'처럼 단순한 방법보다 얼마나 나은지로 매깁니다.", en: "Where our blend of famous economists' rate formulas points now. Confidence = how much its last-10-year hit rate beats a naive call like 'always hold'." }],
+        [{ ko: "경제학자 신호", en: "Economist signals" }, { ko: "나라마다 유명 경제학자 금리 공식들을 합친 '우리 공식'이 지금 가리키는 방향입니다. 신뢰도는 최근 10년 일치율이 '항상 동결'처럼 단순한 방법보다 얼마나 나은지로 매깁니다.", en: "Where our blend of famous economists' rate formulas points now. Confidence = how much its last-10-year hit rate beats a naive call like 'always hold'." }],
         [{ ko: "자산 6개월 전망", en: "Assets: six-month outlook" }, { ko: "'그대로 간 비율'은 과거에 지금과 같은 신호가 나온 뒤 6개월 동안 실제로 그 방향이었던 비율입니다. '참고용' 신호는 한 방향 대신 과거 확률(상승·보합·하락)을 보여 줍니다.", en: "'Went that way' = share of past cases with today's signal that actually did that over six months. Weak signals show past odds (rise/flat/fall) instead of one call." }],
         [{ ko: "환율 6개월 전망", en: "Currencies: six-month outlook" }, { ko: "'상승'은 각 통화쌍 숫자가 오른다는 뜻입니다 (예: 원/달러 상승 = 원화 약세).", en: "'Rise' means the quoted number goes up (e.g. USD/KRW up = weaker won)." }],
-        [{ ko: "적중률", en: "Hit rate" }, { ko: "각 줄의 적중률은 최근 10년 기준입니다. 줄을 누르면 공식별 성적과 자세한 전망이 나옵니다.", en: "Each row's hit rate covers the last 10 years. Tap a row for each formula's record and the full outlook." }]]) + "</section>" +
+        [{ ko: "일치율", en: "Hit rate" }, { ko: "각 줄의 일치율은 최근 10년 기준입니다. 줄을 누르면 공식별 성적과 자세한 전망이 나옵니다.", en: "Each row's hit rate covers the last 10 years. Tap a row for each formula's record and the full outlook." }]]) + "</section>" +
       "<footer><p>" + proDisc() + "</p><p>" + t(UI.disc1) + "</p></footer>";
   }
 
@@ -1682,7 +1682,7 @@
     var xrows = a.feats.map(function (f) {
       return "<tr><td>" + t(f.name) + "</td><td class='n'><b>" + fv(a.now[f.key], f.unit) + "</b></td>" + a.top.map(function (r) { return "<td class='n'>" + fv(r.x[f.key], f.unit) + "</td>"; }).join("") + "</tr>";
     }).join("");
-    var orows = OUT.map(function (o) {
+    var orows = OUT.filter(function (o) { var v = a.top10_avg[o[0]]; return o[0] !== "spx" || (v && v.n); }).map(function (o) {
       var av = a.top10_avg[o[0]];
       return "<tr><td>" + t(o[1]) + "</td><td class='n'>" + (av && av.mean != null ? "<b>" + pc(av.mean, o[2] === "%" ? "%" : "p") + "</b> <span class='lab'>" + t({ ko: "상승 " + pct(av.up), en: "up " + pct(av.up) }) + "</span>" : "–") + "</td>" +
         a.top.map(function (r) { return "<td class='n'>" + pc(r.after[o[0]], o[2] === "%" ? "%" : "p") + "</td>"; }).join("") + "</tr>";
@@ -2100,17 +2100,17 @@
     var ab = f.about || {}, s = f.score, r = f.score_recent, hold = rg.always_hold.score.hit;
     var record = rg.mode === "asset" ? {
       ko: since + "년 이후 매달 6개월 뒤 가격 방향(±" + rg.meta.thresh + "% 기준)을 " + pctOrDash(s.hit) + " 맞혔습니다 (항상 '상승'이라고 답하면 " + pctOrDash(rg.always_up.score.hit) + "). " +
-          "최근 10년 적중률은 " + pctOrDash(r.hit) + "이고, '상승·하락' 신호를 낸 " + s.move_n + "번 중 " + pctOrDash(s.move_hit) + "가 맞았습니다.",
+          "최근 10년 일치율은 " + pctOrDash(r.hit) + "이고, '상승·하락' 신호를 낸 " + s.move_n + "번 중 " + pctOrDash(s.move_hit) + "가 맞았습니다.",
       en: "Since " + since + " it called the price direction six months out (±" + rg.meta.thresh + "%) " + pctOrDash(s.hit) + " of the time (always saying 'rise' scores " + pctOrDash(rg.always_up.score.hit) + "). " +
           "Over the last 10 years it scored " + pctOrDash(r.hit) + ", and " + pctOrDash(s.move_hit) + " of its " + s.move_n + " rise/fall calls were right.",
     } : rg.mode === "stance" ? {
       ko: since + "년 이후 매달 6개월 안 MAS 결정 방향을 " + pctOrDash(s.hit) + " 맞혔습니다 (항상 '유지'라고 답하면 " + pctOrDash(hold) + "). " +
-          "최근 10년 적중률은 " + pctOrDash(r.hit) + "이고, '조이기·풀기' 신호를 낸 " + s.move_n + "번 중 " + pctOrDash(s.move_hit) + "가 맞았습니다.",
+          "최근 10년 일치율은 " + pctOrDash(r.hit) + "이고, '조이기·풀기' 신호를 낸 " + s.move_n + "번 중 " + pctOrDash(s.move_hit) + "가 맞았습니다.",
       en: "Since " + since + " it called the direction of MAS decisions over the next six months " + pctOrDash(s.hit) + " of the time (always saying 'hold' scores " + pctOrDash(hold) + "). " +
           "Over the last 10 years it scored " + pctOrDash(r.hit) + ", and " + pctOrDash(s.move_hit) + " of its " + s.move_n + " tighten/ease calls were right.",
     } : {
       ko: since + "년 이후 매달 6개월 뒤 금리 방향을 " + pctOrDash(s.hit) + " 맞혔습니다 (항상 '동결'이라고 답하면 " + pctOrDash(hold) + "). " +
-          "최근 10년 적중률은 " + pctOrDash(r.hit) + "이고, '움직여라' 신호를 낸 " + s.move_n + "번 중 " + pctOrDash(s.move_hit) + "가 맞았습니다.",
+          "최근 10년 일치율은 " + pctOrDash(r.hit) + "이고, '움직여라' 신호를 낸 " + s.move_n + "번 중 " + pctOrDash(s.move_hit) + "가 맞았습니다.",
       en: "Since " + since + " it called the rate direction six months out " + pctOrDash(s.hit) + " of the time (always saying 'hold' scores " + pctOrDash(hold) + "). " +
           "Over the last 10 years it scored " + pctOrDash(r.hit) + ", and " + pctOrDash(s.move_hit) + " of its " + s.move_n + " 'move' calls were right.",
     };
@@ -2138,7 +2138,7 @@
     var bestR = p.folders.slice().sort(function (x, y) { return (y.score_recent.hit || 0) - (x.score_recent.hit || 0); })[0];
     var ahead = o.hit != null && best.score.hit != null && o.hit >= best.score.hit;
     var record = {
-      ko: since + "년 이후 적중률은 우리 공식 " + pctOrDash(o.hit) + ", 단순 평균 " + pctOrDash(a.hit) + ", 가장 잘 맞힌 단일 공식(" + best.who.ko + ") " + pctOrDash(best.score.hit) + "입니다. " +
+      ko: since + "년 이후 일치율은 우리 공식 " + pctOrDash(o.hit) + ", 단순 평균 " + pctOrDash(a.hit) + ", 가장 잘 맞힌 단일 공식(" + best.who.ko + ") " + pctOrDash(best.score.hit) + "입니다. " +
           "최근 10년은 우리 공식 " + pctOrDash(or.hit) + ", 단순 평균 " + pctOrDash(ar.hit) + ", 최고 단일 공식(" + bestR.who.ko + ") " + pctOrDash(bestR.score_recent.hit) + "입니다. " +
           (ahead ? "지금은 우리 공식이 단일 공식보다 앞서 있습니다."
                  : "솔직히 말하면 아직 '가장 잘 맞히는 공식'은 아닙니다. 우리 공식이 노리는 것은 최고 점수가 아니라, 앞으로 어느 공식이 잘 맞힐지 모르는 상황에서 한 공식에 운을 걸지 않는 것입니다. 가중 방식이 실제로 성적을 끌어올리는지는 데이터가 쌓이는 대로 계속 검증합니다."),
@@ -2663,7 +2663,7 @@
         '<p class="note">' + t({ ko: "원문 기사에서 날짜와 내용을 확인해 짧게 요약했습니다. 새 발언이 나오면 갱신합니다.", en: "Summarized from the original articles with dates checked. Updated as new remarks come out." }) + "</p></section>" : "") +
       '<section class="card"><h2>' + t({ ko: "통계", en: "Statistics" }) + '</h2><div class="stgrid"><div class="tbl"><table class="kv"><thead><tr><th>' + t({ ko: "기간 수익률 (월평균 기준)", en: "Returns (monthly avg)" }) + '</th><th class="n"></th></tr></thead><tbody>' + stRows + "</tbody></table></div>" +
       '<div class="tbl"><table class="kv"><thead><tr><th>' + t({ ko: "위험과 장기 기록", en: "Risk and long-run record" }) + '</th><th class="n"></th></tr></thead><tbody>' + risk + "</tbody></table></div></div></section>" +
-      '<section class="card"><h2>' + t({ ko: "신호 공식 폴더", en: "Signal folders" }) + '</h2><p class="sub">' + t({ ko: "위 '우리 공식'은 아래 " + n + "개 공식을 과거 적중률만큼 가중해 합친 결과입니다.", en: "Our blend weights these " + n + " formulas by their past hit rates." }) + '</p><div class="folders">' + cards + "</div></section>" +
+      '<section class="card"><h2>' + t({ ko: "신호 공식 폴더", en: "Signal folders" }) + '</h2><p class="sub">' + t({ ko: "위 '우리 공식'은 아래 " + n + "개 공식을 과거 일치율만큼 가중해 합친 결과입니다.", en: "Our blend weights these " + n + " formulas by their past hit rates." }) + '</p><div class="folders">' + cards + "</div></section>" +
       "<footer><p>" + t({ ko: "출처: " + me.src.ko + ". 기관 전망은 표의 각 출처.", en: "Sources: " + me.src.en + ". Forecasts: see each row." }) + "</p><p>" +
       t({ ko: "과거 데이터로 계산한 통계와 확률이며 미래 수익을 보장하지 않습니다. 투자 권유가 아닙니다.", en: "Statistics and odds from historical data; no guarantee of future returns. Not investment advice." }) + "</p></footer>";
   }
@@ -2905,7 +2905,7 @@
         : stat(UI.recNow, num(n.rec) + "%") + stat(UI.rateNow, num(n.rate) + "%") + stat(UI.signalNow, chip(n.signal))) + "</div></section>" +
       '<section class="card"><h2>' + t({ ko: "성적표", en: "Track record" }) + '</h2><div class="stats">' +
       stat(UI.sAll, pctOrDash(s.hit)) + stat(UI.sRecent, pctOrDash(r.hit)) +
-      stat(regionOf(f.key).mode === "asset" ? { ko: "'상승·하락' 신호 적중", en: "When it said rise/fall" } : regionOf(f.key).mode === "stance" ? { ko: "'조이기·풀기' 신호 적중", en: "When it said tighten/ease" } : UI.sMove, pctOrDash(s.move_hit), t(UI.sMoveN, { n: s.move_n })) +
+      stat(regionOf(f.key).mode === "asset" ? { ko: "'상승·하락' 신호 일치", en: "When it said rise/fall" } : regionOf(f.key).mode === "stance" ? { ko: "'조이기·풀기' 신호 일치", en: "When it said tighten/ease" } : UI.sMove, pctOrDash(s.move_hit), t(UI.sMoveN, { n: s.move_n })) +
       (f.mae != null ? stat(UI.sMae, num(f.mae) + "%p") : "") + "</div>" +
       '<p class="note">' + howScoredTxt(regionOf(f.key)) + "</p></section>" +
       '<section class="card"><h2>' + t(regionOf(f.key).mode === "asset" ? { ko: "신호 vs 실제 가격 방향", en: "Signal vs. actual price direction" } : regionOf(f.key).mode === "stance" ? UI.chartTSt : UI.chartT) + "</h2>" +
@@ -3066,10 +3066,19 @@
     }
     return body;
   }
+  // 처음 한 번 보이는 이용 안내 (정보 제공용 · 투자 자문 아님). 확인하면 이 기기에서는 다시 보이지 않는다.
+  var NOTICE_KEY = "fed-dash-notice1";
+  function noticeSeen() { try { return localStorage.getItem(NOTICE_KEY) === "1"; } catch (e) { return false; } }
+  function noticeHtml() {
+    if (noticeSeen()) return "";
+    return '<section class="card notice" role="note"><p>' + t({ ko: "이 앱은 경제 정보와 통계 분석을 제공합니다. 투자 자문이나 매수·매도 권유가 아니며, 전망과 확률은 모두 모델 추정치입니다.",
+      en: "This app provides economic information and statistical analysis. It is not investment advice or a recommendation to buy or sell; all outlooks and probabilities are model estimates." }) +
+      '</p><button type="button" class="refresh" data-notice-ok>' + t({ ko: "확인했어요", en: "Got it" }) + "</button></section>";
+  }
   function render() {
     if (acctOn()) { app.innerHTML = acctView(); setLang(root.lang); return; }
     if (gateOn()) { app.innerHTML = gateView(); setLang(root.lang); return; }
-    var body = bodyHtml();
+    var body = noticeHtml() + bodyHtml();
     app.innerHTML = '<div class="wrap">' + header(!window.__FED_DATA__) + '<div class="pg-track"><div class="pg-body">' + body + "</div></div></div>";
     setLang(root.lang);
     initCharts(app);
@@ -3153,10 +3162,19 @@
       .then(function (j) { if (!j) { saveSession(null); return null; } saveSession(j); return j.access_token; });
   }
   // 서버의 pro.json. 로그인 안 했으면 null, 회원이 아니면 auth.member=false
-  function checkAdmin(tok) {  // supabase/admin.sql 의 is_admin() — 관리자 메뉴를 보일지
-    sbFetch("/rest/v1/rpc/is_admin", { method: "POST", token: tok, body: {} })
-      .then(function (r) { return r.ok ? r.json() : false; })
-      .then(function (v) { var was = auth.admin; auth.admin = v === true; if (was !== auth.admin && data) render(); }, function () {});
+  // 관리자 확인. admin_listed() = 명단에 있음(관리자 메뉴를 보일지), is_admin() = 명단 + 이번 로그인에서 2단계 인증 통과.
+  // supabase/admin_mfa.sql 을 실행하기 전에는 admin_listed 가 없으므로 is_admin() 만으로 판단한다.
+  function checkAdmin(tok) {
+    var rpc = function (n) {
+      return sbFetch("/rest/v1/rpc/" + n, { method: "POST", token: tok, body: {} })
+        .then(function (r) { return r.ok ? r.json().then(function (v) { return v === true; }) : null; }, function () { return null; });
+    };
+    return Promise.all([rpc("admin_listed"), rpc("is_admin")]).then(function (v) {
+      var listed = v[0] == null ? v[1] === true : v[0], ok = v[1] === true;
+      var was = String(auth.admin) + auth.adminOk;
+      auth.admin = listed; auth.adminOk = ok;
+      if (was !== String(auth.admin) + auth.adminOk && data) render();
+    });
   }
   function fetchServerPro() {
     return freshToken().then(function (tok) {
@@ -3175,8 +3193,70 @@
       });
     });
   }
+  // ---------- 관리자 2단계 인증 (supabase/admin_mfa.sql · Supabase Auth TOTP) ----------
+  var mfa = { factors: null, enroll: null, busy: false, msg: null };
+  function mfaLoad() {
+    mfa.busy = true;
+    freshToken().then(function (tok) {
+      if (!tok) throw new Error("signed out");
+      return sbFetch("/auth/v1/user", { token: tok }).then(function (r) { return r.ok ? r.json() : {}; });
+    }).then(function (u) {
+      mfa.factors = (u.factors || []).filter(function (f) { return f.factor_type === "totp" && f.status === "verified"; });
+      mfa.busy = false; render();
+    }, function () { mfa.busy = false; mfa.factors = []; render(); });
+  }
+  function mfaEnroll() {
+    mfa.busy = true; mfa.msg = null; render();
+    freshToken().then(function (tok) {
+      return sbFetch("/auth/v1/factors", { method: "POST", token: tok, body: { factor_type: "totp", friendly_name: "admin-" + Date.now() } })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.msg || j.message || r.status); return j; }); });
+    }).then(function (j) {
+      mfa.enroll = { id: j.id, qr: j.totp && j.totp.qr_code, secret: j.totp && j.totp.secret };
+      mfa.busy = false; render();
+    }, function () {
+      mfa.busy = false; mfa.msg = { ko: "등록을 시작하지 못했습니다. Supabase에서 MFA(TOTP)가 켜져 있는지 확인하세요.", en: "Couldn't start enrolment. Check that MFA (TOTP) is enabled in Supabase." }; render();
+    });
+  }
+  function mfaVerify(code) {
+    var fid = mfa.enroll ? mfa.enroll.id : mfa.factors && mfa.factors[0] && mfa.factors[0].id;
+    if (!fid || !/^\d{6}$/.test(code)) { mfa.msg = { ko: "OTP 앱에 보이는 6자리 숫자를 넣어 주세요.", en: "Enter the 6-digit code from your authenticator app." }; render(); return; }
+    mfa.busy = true; mfa.msg = null; render();
+    freshToken().then(function (tok) {
+      return sbFetch("/auth/v1/factors/" + fid + "/challenge", { method: "POST", token: tok, body: {} })
+        .then(function (r) { return r.json(); })
+        .then(function (c) {
+          return sbFetch("/auth/v1/factors/" + fid + "/verify", { method: "POST", token: tok, body: { challenge_id: c.id, code: code } })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.access_token) throw new Error("bad code"); return j; }); });
+        });
+    }).then(function (j) {
+      saveSession(j);  // 2단계 인증을 통과한 새 로그인(aal2)
+      mfa.enroll = null; mfa.busy = false; admin.rows = null;
+      return checkAdmin(j.access_token).then(function () { render(); });
+    }, function () {
+      mfa.busy = false; mfa.msg = { ko: "코드가 맞지 않습니다. 새 코드로 다시 해 보세요.", en: "That code didn't work. Try again with a new code." }; render();
+    });
+  }
+  function mfaView() {
+    if (mfa.factors == null && !mfa.busy) setTimeout(mfaLoad, 0);
+    var form = '<form class="ad-search" data-mfaform><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" aria-label="' +
+      esc(tt({ ko: "6자리 코드", en: "6-digit code" })) + '"><button type="submit" class="refresh">' + t({ ko: "확인", en: "Verify" }) + "</button></form>";
+    var body;
+    if (mfa.factors == null) body = '<p class="note">' + t({ ko: "불러오는 중…", en: "Loading…" }) + "</p>";
+    else if (mfa.enroll) body = '<p class="sub">' + t({ ko: "OTP 앱(구글 OTP, Microsoft Authenticator 등)에서 + 를 눌러 아래 QR 코드를 찍은 뒤, 앱에 나온 6자리 숫자를 넣으세요.",
+        en: "In your authenticator app (Google Authenticator, Microsoft Authenticator, …) tap + and scan this QR code, then enter the 6-digit code it shows." }) + "</p>" +
+      (mfa.enroll.qr ? '<img class="mfa-qr" alt="QR" src="' + esc(mfa.enroll.qr) + '">' : "") +
+      (mfa.enroll.secret ? '<p class="note">' + t({ ko: "QR을 찍을 수 없으면 이 키를 직접 입력: ", en: "Can't scan? Enter this key: " }) + '<code class="mfa-key">' + esc(mfa.enroll.secret) + "</code></p>" : "") + form;
+    else if (mfa.factors.length) body = '<p class="sub">' + t({ ko: "OTP 앱에 보이는 6자리 숫자를 넣으세요.", en: "Enter the 6-digit code from your authenticator app." }) + "</p>" + form;
+    else body = '<p class="sub">' + t({ ko: "관리자 기능은 비밀번호에 더해 휴대폰 OTP 앱의 6자리 코드로 한 번 더 확인합니다. 처음 한 번 등록해 주세요.",
+        en: "Admin tools need a 6-digit code from a phone authenticator app on top of your password. Set it up once." }) + "</p>" +
+      '<button type="button" class="refresh" data-mfa-enroll>' + t({ ko: "2단계 인증 등록", en: "Set up two-step verification" }) + "</button>";
+    return '<section class="card"><h2>' + t({ ko: "관리자 2단계 인증", en: "Admin two-step verification" }) + "</h2>" + body +
+      (mfa.busy && mfa.factors != null ? '<p class="note">' + t({ ko: "처리 중…", en: "Working…" }) + "</p>" : "") +
+      (mfa.msg ? '<p class="note warn">' + t(mfa.msg) + "</p>" : "") + "</section>";
+  }
+
   // ---------- 관리자 화면 (supabase/admin.sql) ----------
-  var admin = { rows: null, q: "", busy: false, msg: null, stats: null, ops: null };
+  var admin = { rows: null, q: "", busy: false, msg: null, stats: null, ops: null, audit: null };
   function adminRpc(name, body) {
     return freshToken().then(function (tok) {
       if (!tok) throw new Error("signed out");
@@ -3187,6 +3267,7 @@
   }
   function adminLoad() {
     admin.busy = true; admin.msg = null; render();
+    adminRpc("admin_audit_log", { n: 30 }).then(function (rows) { admin.audit = rows || []; render(); }, function () { admin.audit = false; render(); });
     adminRpc("admin_ops_log", { n: 30 }).then(function (rows) { admin.ops = rows || []; render(); }, function () { admin.ops = false; render(); });
     adminRpc("admin_stats", {}).then(function (st) { admin.stats = st || null; render(); },
       function () { admin.stats = false; render(); });  // supabase/prefs.sql 을 아직 안 돌렸으면 통계 칸에 안내
@@ -3195,6 +3276,7 @@
   }
   function adminView() {
     if (!auth.admin) return '<section class="card"><h2>' + t({ ko: "관리자", en: "Admin" }) + '</h2><p class="sub">' + t({ ko: "관리자 계정으로 로그인해야 볼 수 있습니다.", en: "Sign in with an admin account to see this." }) + "</p></section>";
+    if (!auth.adminOk) return mfaView();  // 명단에는 있지만 이번 로그인에서 2단계 인증을 아직 안 함
     if (admin.rows == null && !admin.busy) setTimeout(adminLoad, 0);
     var fmt = function (v) { return v ? String(v).slice(0, 10) : "–"; };
     var rows = (admin.rows || []).map(function (u) {
@@ -3214,7 +3296,22 @@
       (admin.busy ? '<p class="note">' + t({ ko: "불러오는 중…", en: "Loading…" }) + "</p>" : "") +
       (admin.msg ? '<p class="note warn">' + t(admin.msg) + "</p>" : "") +
       (admin.rows ? '<p class="note">' + t({ ko: admin.rows.length + "명 (PRO " + pros + "명)" + (admin.rows.length >= 200 ? " · 최근 200명까지 표시" : ""), en: admin.rows.length + " members (" + pros + " PRO)" + (admin.rows.length >= 200 ? " · showing the latest 200" : "") }) + "</p>" : "") +
-      '<ul class="ad-list">' + rows + "</ul></section>";
+      '<ul class="ad-list">' + rows + "</ul></section>" + adminAuditView();
+  }
+  function adminAuditView() {  // 관리자 변경 기록 (supabase/admin_mfa.sql)
+    var a = admin.audit;
+    var head = '<section class="card"><h2>' + t({ ko: "관리자 변경 기록", en: "Admin change log" }) + '</h2><p class="sub">' +
+      t({ ko: "누가 언제 누구의 PRO를 켜고 껐는지 남는 기록입니다. 지우거나 고칠 수 없습니다.", en: "Who turned PRO on or off for whom, and when. Entries can't be edited or deleted." }) + "</p>";
+    if (a === false) return head + '<p class="note">' + t({ ko: "기록을 보려면 Supabase에서 supabase/admin_mfa.sql 을 한 번 실행하세요.", en: "Run supabase/admin_mfa.sql in Supabase once to see the log." }) + "</p></section>";
+    if (!a) return head + '<p class="note">' + t({ ko: "불러오는 중…", en: "Loading…" }) + "</p></section>";
+    if (!a.length) return head + '<p class="note">' + t({ ko: "아직 기록이 없습니다.", en: "No entries yet." }) + "</p></section>";
+    var ACT = { pro_on: { ko: "PRO 켬", en: "PRO on" }, pro_off: { ko: "PRO 끔", en: "PRO off" } };
+    return head + '<ul class="op-list">' + a.map(function (x) {
+      var until = x.detail && x.detail.until;
+      return '<li class="op-row"><div class="op-top"><b>' + t(ACT[x.action] || { ko: x.action, en: x.action }) + "</b> " + esc(x.target_email || "–") +
+        (x.action === "pro_on" ? ' <span class="lab">' + t(until ? { ko: until + "까지", en: "until " + until } : { ko: "기한 없음", en: "no end date" }) + "</span>" : "") +
+        '<span class="lab">' + esc(String(x.created_at || "").slice(0, 16).replace("T", " ")) + " · " + esc(x.admin_email || "–") + "</span></div></li>";
+    }).join("") + "</ul></section>";
   }
   function adminOpsView() {  // 운영 기록 (supabase/ops.sql · fed_model/ops_log.py)
     var ops = admin.ops;
@@ -3271,14 +3368,14 @@
       '<p class="lead-p">' + t({ ko: "PRO는 앱에서 로그인한 회원만 볼 수 있습니다.", en: "PRO is available to signed-in members in the app." }) + "</p>" +
       '<ul class="plain">' + (fxt
         ? "<li>" + t({ ko: "세계에서 가장 많이 거래되는 20개 통화를 원하는 기준 통화로 — 통계와 확대 그래프", en: "The world's 20 most traded currencies against any base you choose, with statistics and zoomable charts" }) + "</li>" +
-          "<li>" + t({ ko: "추세·금리차·구매력평가 공식의 과거 적중률과 6개월 전망, 시장 내재 선물환", en: "Track records of trend, rate-gap and PPP signals, a six-month outlook and market-implied forwards" }) + "</li>" +
+          "<li>" + t({ ko: "추세·금리차·구매력평가 공식의 과거 일치율과 6개월 전망, 시장 내재 선물환", en: "Track records of trend, rate-gap and PPP signals, a six-month outlook and market-implied forwards" }) + "</li>" +
           "<li>" + t({ ko: "투자은행 전망과 중앙은행·재무부 발언 요약 (출처 링크)", en: "Bank forecasts and summarized central-bank and finance-ministry remarks (with sources)" }) + "</li>"
         : asset
         ? "<li>" + t({ ko: "금·석유·S&P 500의 가격 통계와 7일~전체 기간 그래프", en: "Gold, oil and S&P 500 statistics with 7-day to all-history charts" }) + "</li>" +
-          "<li>" + t({ ko: "신호 공식별 과거 적중률과 6개월 전망", en: "Track records of signal formulas and a six-month outlook" }) + "</li>" +
+          "<li>" + t({ ko: "신호 공식별 과거 일치율과 6개월 전망", en: "Track records of signal formulas and a six-month outlook" }) + "</li>" +
           "<li>" + t({ ko: "세계은행·EIA·투자은행 전망 모음 (3시간마다 갱신)", en: "World Bank, EIA and bank forecasts (refreshed every three hours)" }) + "</li>"
         : "<li>" + t({ ko: "테일러·옐런 등 유명 경제학자 금리 공식이 지금 가리키는 방향", en: "Where famous economists' rate formulas (Taylor, Yellen and more) point now" }) + "</li>" +
-          "<li>" + t({ ko: "공식별 과거 적중률과 '우리 공식' 종합 신호", en: "Each formula's track record and our blended signal" }) + "</li>" +
+          "<li>" + t({ ko: "공식별 과거 일치율과 '우리 공식' 종합 신호", en: "Each formula's track record and our blended signal" }) + "</li>" +
           "<li>" + t({ ko: "미국·한국·유럽·일본·스위스·싱가포르 등 나라별 폴더", en: "Folders for the US, Korea, euro area, Japan, Switzerland, Singapore and more" }) + "</li>") + "</ul>" +
       '<p class="note">' + t({ ko: "이 공유 페이지에는 PRO 데이터가 들어 있지 않습니다.", en: "This shared page doesn't include PRO data." }) + "</p></section>";
   }
@@ -3371,6 +3468,8 @@
     if (f) { e.preventDefault(); if (f.dataset.authform === "forgot" || f.dataset.authform === "newpw") recoverySubmit(f); else authSubmit(f); }
     var af = e.target.closest("[data-adminform]");
     if (af) { e.preventDefault(); admin.q = af.querySelector('[name="q"]').value.trim(); adminLoad(); }
+    var mf = e.target.closest("[data-mfaform]");
+    if (mf) { e.preventDefault(); mfaVerify(mf.querySelector('[name="code"]').value.replace(/\s/g, "")); }
   });
   function onCalcInput(e) {
     var x = e.target.closest && e.target.closest("[data-calc]");
@@ -3381,7 +3480,7 @@
   }
   app.addEventListener("input", onCalcInput);
   app.addEventListener("change", onCalcInput);
-  app.addEventListener("change", function (e) {  // 목표가 알림 입력칸
+  app.addEventListener("change", function (e) {  // 가격 알림 입력칸
     if (!e.target.closest) return;
     var ti = app.querySelector("[data-altarget]");
     if (e.target.closest("[data-alitem]")) { if (ti) alerts.target = ""; alerts.item = e.target.value; render(); }
@@ -3499,6 +3598,12 @@
     pushSync(); mailSync();
   });
   app.addEventListener("click", function (e) {
+    if (e.target.closest("[data-mfa-enroll]")) { mfaEnroll(); return; }
+    if (e.target.closest("[data-notice-ok]")) {
+      try { localStorage.setItem(NOTICE_KEY, "1"); } catch (err) {}
+      var nb = e.target.closest(".notice"); if (nb) nb.remove();
+      return;
+    }
     var b = e.target.closest("[data-lang]");
     if (b) {
       setLang(b.dataset.lang);
@@ -3514,7 +3619,7 @@
     var ab0 = e.target.closest("[data-auth]");
     if (ab0) {
       var act = ab0.dataset.auth;
-      if (act === "logout") { document.documentElement.classList.remove("mn-open"); menuOpen = null; saveSession(null); pro = null; auth.member = null; auth.admin = false; admin.rows = null; mail.on = null; mail.msg = null; alerts.rows = null; if (view.tab === "admin") view.tab = "all"; auth.nodata = false; auth.step = "signin"; render(); }
+      if (act === "logout") { document.documentElement.classList.remove("mn-open"); menuOpen = null; saveSession(null); pro = null; auth.member = null; auth.admin = false; auth.adminOk = false; mfa.factors = null; mfa.enroll = null; mfa.msg = null; admin.rows = null; admin.audit = null; mail.on = null; mail.msg = null; alerts.rows = null; if (view.tab === "admin") view.tab = "all"; auth.nodata = false; auth.step = "signin"; render(); }
       else if (act === "tosignup") { auth.step = "signup"; auth.msg = null; render(); }
       else if (act === "toforgot") { auth.step = "forgot"; auth.msg = null; auth.msgOk = false; render(); scrollTo(0, 0); }
       else if (act === "tosignin") { auth.step = "signin"; auth.msg = null; auth.msgOk = false; render(); }
