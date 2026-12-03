@@ -1298,7 +1298,7 @@
           (sub ? '<span class="mn-sub">' + t(sub) + "</span>" : "") + "</span>" +
           '<span class="mn-r">' + (when ? '<span class="mn-when" title="' + esc(tt({ ko: "다음 금리 결정", en: "Next rate decision" })) + '">' + when + "</span>" : "") + (right ? '<b>' + right + "</b>" : "") + '<span class="mn-chev" aria-hidden="true">›</span></span></button>';
       };
-      var us = data.meta ? num((data.meta.target_low + data.meta.target_high) / 2) + "%" : "";
+      var us = data.meta && data.meta.target_high != null ? num((data.meta.target_low + data.meta.target_high) / 2) + "%" : "";
       var groups = [
         [{ ko: "홈", en: "Home" }, (cl.length ? item("all", UI.tabAll, "", false, { ko: "오늘 요약 · 주간 요약 · 지표 일정 · 환율", en: "Today, this week, releases, currencies" }) : "") +
           (data.fx ? item("calc", { ko: "내 돈 계산기", en: "Calculator" }, "", false, { ko: "대출·예금 이자, 환전", en: "Loans, savings, currency" }) : "")],
@@ -1387,7 +1387,7 @@
     }
     return '<section class="card hero"><div class="eyebrow">' + t(UI.eyebrow) + "</div>" +
       '<div class="big"><b>' + t({ ko: UI.classes.ko[top], en: UI.classes.en[top] }) + " " + pct(lead[top]) + "</b><span>" + t(UI.likely) + "</span></div>" +
-      '<div class="range">' + t(UI.range, { lo: d.meta.target_low.toFixed(2), hi: d.meta.target_high.toFixed(2) }) + "</div>" +
+      (d.meta.target_low != null && d.meta.target_high != null ? '<div class="range">' + t(UI.range, { lo: d.meta.target_low.toFixed(2), hi: d.meta.target_high.toFixed(2) }) + "</div>" : "") +
       "<ul>" + reasons + "</ul></section>" +
       '<section class="card"><h2>' + t(UI.odds) + "</h2>" + probBar(d.odds.lead, true) + dataOnly +
       '<details class="more"><summary><span>' + t(UI.trust) + '</span></summary><p class="note">' + t(UI.oddsSub) + " " + t(d.odds.note) + "</p></details></section>" +
