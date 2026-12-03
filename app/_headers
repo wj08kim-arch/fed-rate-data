@@ -1,0 +1,6 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-1Qrr28ppbLM0NAAY+KyAOUYzpXmBNaLIwHkQE6rghes=' 'sha256-D4qjceHv8LT2HHkW4wRO7IDx7piY4iW2isXN1umx6Gs=' 'sha256-PxQO7ULWzCtuR4EWvYHJ2vpIFFBxgU02GUZOTt/6YmE=' 'sha256-VEWStOQutcNY+gjuZRF/2p8p/TaXt9ZCdxzO+9UofLg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://nvouzmoljfpxgmjhgydg.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()

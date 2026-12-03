@@ -139,6 +139,7 @@
   var CACHE = "fed-dash-data";
 
   // ---------- 헬퍼 ----------
+  function safeUrl(u) { return /^https?:\/\//i.test(String(u || "")) ? u : "#"; }  // 외부 자료의 링크는 http(s)만 (javascript: 등 차단)
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -264,7 +265,7 @@
 
   function commItem(d) {
     var title = d.url
-      ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + "</a>"
+      ? '<a href="' + esc(safeUrl(d.url)) + '" target="_blank" rel="noopener">' + esc(d.title) + "</a>"
       : esc(d.title);
     var tone = (d.tone >= 0 ? "+" : "") + d.tone.toFixed(2), w = d.weight.toFixed(2);
     return '<li><div class="c-meta"><span class="c-kind">' + t(d.kind) + "</span>" + esc(d.date) + " · " + esc(d.speaker) + "</div>" +
@@ -510,7 +511,7 @@
       "<h2>" + t(f.name) + "</h2>" + '<div class="cres">' + vals + "</div>" +
       (odds ? '<p class="sub">' + t({ ko: "발표 반영 후 연준 다음 결정(" + (f.fomc ? mdS(f.fomc) : "") + ") 전망 — 발표 전(" + mdS(f.before_date) + ") → 지금",
         en: "Next Fed decision odds — before (" + mdS(f.before_date) + ") → after the release" }) + "</p>" + odds : "") +
-      '<p class="note"><a href="' + esc(f.source) + '" target="_blank" rel="noopener">' + t({ ko: "공식 발표 일정", en: "Official schedule" }) + "</a> · " +
+      '<p class="note"><a href="' + esc(safeUrl(f.source)) + '" target="_blank" rel="noopener">' + t({ ko: "공식 발표 일정", en: "Official schedule" }) + "</a> · " +
       t({ ko: "발표일에는 미국 동부 오전 10시쯤 한 번 더 갱신합니다.", en: "On release days we refresh again around 10am US Eastern." }) + "</p></section>";
   }
   // 주간 요약 (meetings.weekly)
@@ -603,8 +604,8 @@
       '<p class="mini-line">' + t({ ko: "수정 " + d.n_chg + " · 추가 " + d.n_add + " · 삭제 " + d.n_del, en: d.n_chg + " changed · " + d.n_add + " added · " + d.n_del + " removed" }) + "</p>" +
       (changed.length ? '<ul class="sd-list" lang="en">' + changed.map(row).join("") + "</ul>" : '<p class="note">' + t({ ko: "바뀐 문장이 없습니다.", en: "No sentences changed." }) + "</p>") +
       '<details class="about"><summary><span>' + t({ ko: "성명서 전체 보기", en: "Show the full statement" }) + '</span></summary><ul class="sd-list" lang="en">' + d.items.map(row).join("") + "</ul></details>" +
-      '<p class="note"><a href="' + esc(d.url) + '" target="_blank" rel="noopener">' + t({ ko: "최근 성명서 원문", en: "Latest statement" }) + "</a> · " +
-      '<a href="' + esc(d.prev_url) + '" target="_blank" rel="noopener">' + t({ ko: "전 성명서 원문", en: "Previous statement" }) + "</a> · " + t({ ko: "출처: 미국 연방준비제도", en: "Source: Federal Reserve" }) + "</p></section>";
+      '<p class="note"><a href="' + esc(safeUrl(d.url)) + '" target="_blank" rel="noopener">' + t({ ko: "최근 성명서 원문", en: "Latest statement" }) + "</a> · " +
+      '<a href="' + esc(safeUrl(d.prev_url)) + '" target="_blank" rel="noopener">' + t({ ko: "전 성명서 원문", en: "Previous statement" }) + "</a> · " + t({ ko: "출처: 미국 연방준비제도", en: "Source: Federal Reserve" }) + "</p></section>";
   }
   function recordHtml(r) {
     if (!r) return "";
@@ -667,7 +668,8 @@
     ["res", { ko: "결정 결과 (우리 전망 일치 여부)", en: "Decision results (and whether our call was right)" }],
     ["odds", { ko: "연준 전망이 크게 바뀔 때", en: "When the Fed outlook shifts a lot" }],
     ["flash", { ko: "미국 물가·고용 지표 발표 직후", en: "Right after US inflation and jobs releases" }],
-    ["week", { ko: "월요일 주간 요약", en: "Monday weekly summary" }]
+    ["week", { ko: "월요일 주간 요약", en: "Monday weekly summary" }],
+    ["sig", { ko: "지표 신호 (곡선 역전·침체 확률 30%·샴 규칙·FOMC 확률 50% 돌파)", en: "Signals (curve inversion, recession odds 30%, Sahm rule, FOMC odds past 50%)" }]
   ];
   function notifCfg() {
     var c = null;
@@ -799,8 +801,27 @@
     { k: "fx:GBP/USD", n: { ko: "파운드/달러 (GBP/USD)", en: "GBP/USD" } }, { k: "fx:USD/CNY", n: { ko: "위안/달러 (USD/CNY)", en: "USD/CNY" } },
     { k: "fx:USD/CHF", n: { ko: "프랑/달러 (USD/CHF)", en: "USD/CHF" } },
     { k: "au", n: { ko: "금 ($/온스)", en: "Gold ($/oz)" }, pro: true }, { k: "ol", n: { ko: "유가 브렌트 ($/배럴)", en: "Oil, Brent ($/bbl)" }, pro: true },
-    { k: "sp", n: { ko: "S&P 500", en: "S&P 500" }, pro: true }
+    { k: "sp", n: { ko: "S&P 500", en: "S&P 500" }, pro: true },
+    // 지표 조건 알림 (fed_model/push_send.py ind_values · 매일 아침 확인)
+    { k: "ind:hike", n: { ko: "지표: 다음 FOMC 인상 확률 (%)", en: "Indicator: next FOMC hike odds (%)" } },
+    { k: "ind:cut", n: { ko: "지표: 다음 FOMC 인하 확률 (%)", en: "Indicator: next FOMC cut odds (%)" } },
+    { k: "ind:t10y3m", n: { ko: "지표: 10년−3개월 금리차 (%p)", en: "Indicator: 10y−3m spread (pp)" } },
+    { k: "ind:t10y2y", n: { ko: "지표: 10년−2년 금리차 (%p)", en: "Indicator: 10y−2y spread (pp)" } },
+    { k: "ind:y2", n: { ko: "지표: 미국 2년 국채 금리 (%)", en: "Indicator: US 2-yr yield (%)" } },
+    { k: "ind:y10", n: { ko: "지표: 미국 10년 국채 금리 (%)", en: "Indicator: US 10-yr yield (%)" } },
+    { k: "ind:rec", n: { ko: "지표: 12개월 경기침체 확률 (%)", en: "Indicator: 12-month recession odds (%)" } },
+    { k: "ind:sahm", n: { ko: "지표: 샴 규칙 (%p)", en: "Indicator: Sahm rule (pp)" } },
+    { k: "ind:5y5y", n: { ko: "지표: 기대인플레 5y5y (%)", en: "Indicator: 5y5y inflation expectations (%)" } }
   ];
+  function indNow(k) {  // push_send.ind_now 와 같은 값
+    if (!data) return null;
+    var c = data.curve || {}, r = data.recession || {}, p = ((data.odds || {}).lead || {}).p, e = data.econ || {}, sn = ((c.snaps || [])[0] || {}).y || [];
+    var f = function (key) { var x = (e.infl || []).filter(function (i) { return i.key === key; })[0]; return x ? x.now : null; };
+    var sahm = ((r.signals || []).filter(function (x) { return x.key === "sahm"; })[0] || {}).value;
+    var v = { t10y3m: (c.spread_now || {}).t10y3m, t10y2y: (c.spread_now || {}).t10y2y, rec: r.prob != null ? r.prob * 100 : null, sahm: sahm,
+              hike: p ? p[2] * 100 : null, cut: p ? p[0] * 100 : null, "5y5y": f("T5YIFR"), y2: sn[2], y10: sn[4] }[k.slice(4)];
+    return v == null ? null : v;
+  }
   var alerts = { rows: null, busy: false, msg: null, loading: false, item: "fx:USD/KRW", op: "below", target: "" };
   function alertItem(k) { return ALERT_ITEMS.filter(function (x) { return x.k === k; })[0]; }
   function alertNow(k) {  // 지금 값 (환율은 공개 데이터의 마지막 날, 금·유가·S&P는 PRO 데이터)
@@ -810,9 +831,10 @@
       var dl = fxSeries(f.daily, m[2], m[1]);  // 기준 m[2] 로 본 m[1] 1단위의 값
       return dl.length ? dl[dl.length - 1][1] * (m[3] ? +m[3] : 1) : null;
     }
+    if (k.indexOf("ind:") === 0) return indNow(k);
     return pro && pro[k] ? pro[k].ref_price : null;
   }
-  function alertDigits(v) { return v == null ? 2 : v >= 100 ? 2 : v >= 1 ? 4 : 5; }
+  function alertDigits(v, k) { return (k && k.indexOf("ind:") === 0) || (alerts.item.indexOf("ind:") === 0 && k === undefined) ? 2 : v == null ? 2 : v >= 100 ? 2 : v >= 1 ? 4 : 5; }
   function alertsLoad() {
     if (alerts.loading || alerts.rows !== null || !auth.session) return;
     alerts.loading = true;
@@ -851,22 +873,22 @@
       return '<option value="' + x.k + '"' + (x.k === it.k ? " selected" : "") + ">" + esc(tt(x.n)) + "</option>";
     }).join("");
     var rows = (alerts.rows || []).map(function (a) {
-      var ai = alertItem(a.item), nv = alertNow(a.item), dg = alertDigits(+a.target);
+      var ai = alertItem(a.item), nv = alertNow(a.item), dg = alertDigits(+a.target, a.item);
       var cond = t(a.op === "above" ? { ko: num(+a.target, dg) + " 이상이 되면", en: "at or above " + num(+a.target, dg) } : { ko: num(+a.target, dg) + " 이하가 되면", en: "at or below " + num(+a.target, dg) });
       return '<li class="he-row' + (a.fired_at ? " off" : "") + '"><span class="he-nm">' + t(ai ? ai.n : { ko: a.item, en: a.item }) + '<br><span class="lab">' + cond +
         (a.fired_at ? " · " + t({ ko: "도달 ", en: "reached " }) + mdS(a.fired_at.slice(0, 10)) + (a.fired_value != null ? " (" + num(+a.fired_value, dg) + ")" : "")
-                    : nv != null ? " · " + t({ ko: "지금 ", en: "now " }) + num(nv, alertDigits(nv)) : "") + "</span></span>" +
+                    : nv != null ? " · " + t({ ko: "지금 ", en: "now " }) + num(nv, alertDigits(nv, a.item)) : "") + "</span></span>" +
         '<span class="he-ctl">' + (a.fired_at ? '<button type="button" class="tgl" data-alrearm="' + a.id + '">' + t({ ko: "다시 켜기", en: "Re-arm" }) + "</button>" : "") +
         '<button type="button" class="tgl" data-aldel="' + a.id + '" aria-label="' + esc(tt({ ko: "삭제", en: "Delete" })) + '">✕</button></span></li>';
     }).join("");
     return '<section class="card"><h2>' + t({ ko: "가격 알림", en: "Price alerts" }) + '</h2><p class="sub">' +
-      t({ ko: "정한 값에 닿으면 휴대폰 알림을 한 번 보내 드립니다. 환율은 하루 한 번(아침 업데이트), 금·유가·S&P 500은 3시간마다 확인합니다. 휴대폰 알림을 켠 기기로 갑니다.",
-          en: "We send one phone notification when the value is reached. Currencies are checked once a day (morning update); gold, oil and the S&P 500 every three hours. Alerts go to devices with phone notifications on." }) + "</p>" +
+      t({ ko: "정한 값에 닿으면 휴대폰 알림을 한 번 보내 드립니다. 환율과 지표(FOMC 확률·금리차·침체 확률 등)는 하루 한 번(아침 업데이트), 금·유가·S&P 500은 3시간마다 확인합니다. 휴대폰 알림을 켠 기기로 갑니다.",
+          en: "We send one phone notification when the value is reached. Currencies and indicators (FOMC odds, spreads, recession odds and more) are checked once a day (morning update); gold, oil and the S&P 500 every three hours. Alerts go to devices with phone notifications on." }) + "</p>" +
       '<div class="al-form"><label><span>' + t({ ko: "항목", en: "Item" }) + '</span><select data-alitem>' + opts + "</select></label>" +
       "<label><span>" + t({ ko: "조건", en: "When" }) + '</span><select data-alop><option value="below"' + (alerts.op === "below" ? " selected" : "") + ">" + esc(tt({ ko: "이하가 되면", en: "Falls to or below" })) + "</option>" +
       '<option value="above"' + (alerts.op === "above" ? " selected" : "") + ">" + esc(tt({ ko: "이상이 되면", en: "Rises to or above" })) + "</option></select></label>" +
-      "<label><span>" + t({ ko: "목표 값", en: "Target" }) + (now != null ? ' <span class="lab">· ' + t({ ko: "지금 ", en: "now " }) + num(now, alertDigits(now)) + "</span>" : "") + "</span>" +
-      '<input type="text" inputmode="decimal" data-altarget value="' + esc(alerts.target) + '" placeholder="' + (now != null ? esc(num(now, alertDigits(now))) : "") + '"></label>' +
+      "<label><span>" + t({ ko: "목표 값", en: "Target" }) + (now != null ? ' <span class="lab">· ' + t({ ko: "지금 ", en: "now " }) + num(now, alertDigits(now, it.k)) + "</span>" : "") + "</span>" +
+      '<input type="text" inputmode="decimal" data-altarget value="' + esc(alerts.target) + '" placeholder="' + (now != null ? esc(num(now, alertDigits(now, it.k))) : "") + '"></label>' +
       '<button type="button" class="refresh gate-go" data-aladd' + (alerts.busy ? " disabled" : "") + ">" + t({ ko: "추가", en: "Add" }) + "</button></div>" +
       (alerts.msg ? '<p class="note warn">' + t(alerts.msg) + "</p>" : "") +
       (rows ? '<ul class="he-list">' + rows + "</ul>" : alerts.rows ? '<p class="note">' + t({ ko: "아직 만든 알림이 없습니다.", en: "No alerts yet." }) + "</p>" : "") +
@@ -1050,13 +1072,612 @@
   };
   var CARD_FULL = { fomc: function () { return fomcDiffSection(); }, flash: function () { return flashSection(); }, weekly: function () { return weeklySection(); }, record: function () { return recordSection(); },
                     releases: function () { return releaseSection(); }, fx: function () { return fxSection(); } };
+  // ---------- 투자자 화면 (fed_model/investor.py): 수익률 곡선 · 경기침체 확률 · 국채 입찰 (무료) / 시나리오 · 유동성 · 금리 반응 (PRO) ----------
+  // 간단한 선 그래프 (긴 기간용, 연도 눈금 + 회색 음영 구간)
+  function seriesSvg(pts, o) {
+    o = o || {};
+    var W = 640, H = o.H || 220, L = 44, R = 12, T = 12, B = 26;
+    pts = pts.filter(function (p) { return p[1] != null; });
+    if (pts.length < 2) return "";
+    var vals = pts.map(function (p) { return p[1]; });
+    var mn = Math.min.apply(null, vals.concat(o.zero ? [0] : [])), mx = Math.max.apply(null, vals.concat(o.zero ? [0] : []));
+    if (o.min != null) mn = Math.min(mn, o.min); if (o.max != null) mx = Math.max(mx, o.max);
+    var step = niceStep((mx - mn) || 1), lo = Math.floor(mn / step) * step, hi = Math.ceil(mx / step) * step;
+    if (hi === lo) hi = lo + step;
+    var dec = step >= 1 ? 0 : step >= 0.1 ? 1 : 2, n = pts.length;
+    var X = function (i) { return L + (i / (n - 1)) * (W - L - R); }, Y = function (v) { return T + (1 - (v - lo) / (hi - lo)) * (H - T - B); };
+    var key = function (s) { return s.slice(0, 7); }, idx = {};
+    pts.forEach(function (p, i) { if (idx[key(p[0])] == null) idx[key(p[0])] = i; });
+    var shade = (o.shade || []).map(function (r) {
+      var a = null, b = null;
+      pts.forEach(function (p, i) { var k = key(p[0]); if (k >= r[0] && k <= r[1]) { if (a == null) a = i; b = i; } });
+      return a == null ? "" : '<rect class="sv-shade" x="' + X(a).toFixed(1) + '" y="' + T + '" width="' + Math.max(2, X(b) - X(a)).toFixed(1) + '" height="' + (H - T - B) + '"/>';
+    }).join("");
+    var grid = "", yt = "", xt = "";
+    for (var v = lo; v <= hi + step / 2; v += step) {
+      grid += '<line class="' + (Math.abs(v) < step / 1e3 && o.zero ? "sv-zero" : "g") + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>';
+      yt += '<text class="ax" x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + num(v, dec) + "</text>";
+    }
+    var y0 = +pts[0][0].slice(0, 4), y1 = +pts[n - 1][0].slice(0, 4), span = y1 - y0, ev = span > 24 ? 10 : span > 10 ? 5 : span > 4 ? 2 : 1;
+    for (var y = Math.ceil(y0 / ev) * ev; y <= y1; y += ev) {
+      var i = idx[y + "-01"] != null ? idx[y + "-01"] : null;
+      if (i == null) { for (var k = 0; k < n; k++) if (+pts[k][0].slice(0, 4) >= y) { i = k; break; } }
+      if (i != null) xt += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + y + "</text>";
+    }
+    var line = pts.map(function (p, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join("");
+    var lines2 = (o.extra || []).map(function (e) {
+      var d = e.pts.map(function (p, i) { return p[1] == null ? "" : (i && e.pts[i - 1][1] != null ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join("");
+      return '<path class="sv-line b" d="' + d + '"/>';
+    }).join("");
+    var lp = pts[n - 1];
+    return '<div class="sv"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.label || "") + '">' + shade + grid + yt + xt +
+      '<path class="sv-line" d="' + line + '"/>' + lines2 + '<circle class="sv-dot" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(lp[1]).toFixed(1) + '" r="3.5"/></svg></div>';
+  }
+  // 수익률 곡선 그래프: 만기(가로) × 금리(세로), 지금·1개월 전·1년 전
+  function curveSvg(c) {
+    var W = 640, H = 240, L = 44, R = 16, T = 14, B = 28, k = c.years.length;
+    var all = [];
+    c.snaps.forEach(function (s) { s.y.forEach(function (v) { if (v != null) all.push(v); }); });
+    var step = niceStep((Math.max.apply(null, all) - Math.min.apply(null, all)) || 1), lo = Math.floor(Math.min.apply(null, all) / step) * step, hi = Math.ceil(Math.max.apply(null, all) / step) * step;
+    var X = function (i) { return L + (i / (k - 1)) * (W - L - R); }, Y = function (v) { return T + (1 - (v - lo) / (hi - lo)) * (H - T - B); };
+    var grid = "", yt = "", xt = "";
+    for (var v = lo; v <= hi + step / 2; v += step) {
+      grid += '<line class="g" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>';
+      yt += '<text class="ax" x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + num(v, step >= 1 ? 0 : 1) + "</text>";
+    }
+    c.tenors.forEach(function (tn, i) { xt += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(tt(tn)) + "</text>"; });
+    var cls = ["a", "b", "c"];
+    var lines = c.snaps.map(function (s, j) {
+      var d = s.y.map(function (v, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); }).join("");
+      return '<path class="cv-line ' + cls[j] + '" d="' + d + '"/>' + (j === 0 ? s.y.map(function (v, i) { return '<circle class="cv-dot" cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="3.5"/>'; }).join("") : "");
+    }).reverse().join("");
+    var legend = c.snaps.map(function (s, j) { return '<span><i class="cv-k ' + cls[j] + '"></i>' + t(s.label) + ' <span class="lab">' + mdS(s.date) + "</span></span>"; }).join("");
+    return '<div class="legend cv-legend">' + legend + '</div><div class="sv"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Yield curve">' + grid + yt + xt + lines + "</svg></div>";
+  }
+  function curveState(c) {
+    var s = c.spread_now.t10y3m;
+    return s == null ? null : s < 0 ? { ko: "역전", en: "Inverted", lv: 2, long: { ko: "역전 (단기 금리가 더 높음)", en: "Inverted (short rates higher)" } }
+      : s < 0.25 ? { ko: "거의 평평", en: "Nearly flat", lv: 1, long: { ko: "거의 평평", en: "Nearly flat" } }
+      : { ko: "정상", en: "Normal", lv: 0, long: { ko: "정상 (장기 금리가 더 높음)", en: "Normal (long rates higher)" } };
+  }
+  MINI.curve = function () {
+    var c = data.curve;
+    if (!c || !c.snaps) return "";
+    var st = curveState(c), y = c.snaps[0].y;
+    return miniCard("curve", { ko: "미국 수익률 곡선", en: "US yield curve" },
+      '<p class="mini-line"><span class="lv lv' + st.lv + '">' + t(st.long) + "</span></p>" +
+      '<p class="mini-line lab">' + t({ ko: "10년−3개월 ", en: "10y–3m " }) + num(c.spread_now.t10y3m, 2, true) + "%p · 2Y " + num(y[2], 2) + "% · 10Y " + num(y[4], 2) + "%</p>", mdS(c.asof));
+  };
+  function curveSection() {
+    var c = data.curve;
+    if (!c || !c.snaps) return "";
+    var st = curveState(c);
+    var rows = c.tenors.map(function (tn, i) {
+      return "<tr><td>" + t(tn) + "</td>" + c.snaps.map(function (s, j) { return '<td class="n">' + (j === 0 ? "<b>" : "") + num(s.y[i], 2) + "%" + (j === 0 ? "</b>" : "") + "</td>"; }).join("") +
+        '<td class="n lab">' + num((c.snaps[0].y[i] - c.snaps[2].y[i]) * 100, 0, true) + "bp</td></tr>";
+    }).join("");
+    var eps = c.episodes.map(function (e) {
+      return "<tr><td>" + e.start + " ~ " + (e.ongoing ? t({ ko: "진행 중", en: "ongoing" }) : e.end) + '</td><td class="n">' + e.months + t({ ko: "개월", en: " mo" }) + "</td><td>" +
+        (e.recession ? t({ ko: e.lead + "개월 뒤 침체 (" + e.recession + ")", en: "Recession " + e.lead + " mo later (" + e.recession + ")" }) : t({ ko: "24개월 안 침체 없음", en: "No recession within 24 mo" })) + "</td></tr>";
+    }).join("");
+    return '<section class="card"><h2>' + t({ ko: "미국 수익률 곡선", en: "US yield curve" }) + '</h2><p class="sub">' +
+      t({ ko: "만기별 미국 국채 금리입니다. 보통은 오래 빌려줄수록 금리가 높아 오른쪽으로 올라가는 모양이고, 단기 금리가 더 높아지면(역전) 경기침체 신호로 봅니다.",
+          en: "US Treasury yields by maturity. Normally longer loans pay more, so the curve slopes up; when short rates rise above long rates (inversion) it is read as a recession warning." }) + "</p>" +
+      '<div class="now-row">' + statBox({ ko: "지금 모양", en: "Shape now" }, t(st), "") +
+      statBox({ ko: "10년 − 3개월", en: "10y − 3m" }, num(c.spread_now.t10y3m, 2, true) + "%p", t({ ko: "음수면 역전", en: "negative = inverted" })) +
+      statBox({ ko: "10년 − 2년", en: "10y − 2y" }, num(c.spread_now.t10y2y, 2, true) + "%p", "") + "</div>" +
+      curveSvg(c) +
+      '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "만기", en: "Maturity" }) + "</th>" + c.snaps.map(function (s) { return '<th class="n">' + t(s.label) + "</th>"; }).join("") + '<th class="n">' + t({ ko: "1년 변화", en: "1-yr chg" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      '<h3 class="ad-h3">' + t({ ko: "10년 − 3개월 금리차 (1982년~, 회색 = 경기침체)", en: "10y − 3m spread (since 1982, grey = recessions)" }) + "</h3>" +
+      seriesSvg(c.hist.map(function (h) { return [h[0], h[1]]; }), { zero: true, shade: c.nber, label: "10y-3m spread" }) + csvBtn("curve") + csvBtn("curve_now") +
+      '<h3 class="ad-h3">' + t({ ko: "3개월 넘게 이어진 역전과 그 뒤", en: "Inversions lasting 3+ months, and what followed" }) + "</h3>" +
+      '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "역전 기간", en: "Inverted" }) + '</th><th class="n">' + t({ ko: "길이", en: "Length" }) + "</th><th>" + t({ ko: "그 뒤", en: "After" }) + "</th></tr></thead><tbody>" + eps + "</tbody></table></div>" +
+      '<p class="note">' + t({ ko: "역전이 항상 침체로 이어지지는 않습니다 (2022~2024년 역전 뒤 아직 침체 없음). 출처: ", en: "Inversions don't always lead to recessions (none yet after 2022–24). Source: " }) + t(c.src) + "</p>" +
+      "<footer><p>" + t(UI.disc1) + "</p></footer></section>";
+  }
+  var LV = [{ ko: "낮음", en: "Low" }, { ko: "주의", en: "Watch" }, { ko: "높음", en: "High" }];
+  MINI.recession = function () {
+    var r = data.recession;
+    if (!r || !r.signals) return "";
+    return miniCard("recession", { ko: "경기침체 확률 계기판", en: "Recession dashboard" },
+      '<p class="mini-line">' + t({ ko: "12개월 안 침체 확률 ", en: "Recession odds, 12 mo " }) + "<b>" + pct(r.prob) + "</b></p>" +
+      '<ul class="mini-rows rc">' + r.signals.map(function (s) { return '<li><span class="lv lv' + s.level + '">' + t(LV[s.level]) + "</span><span>" + t(s.name) + "</span></li>"; }).join("") + "</ul>", r.asof);
+  };
+  function recessionSection() {
+    var r = data.recession;
+    if (!r || !r.signals) return "";
+    var sig = r.signals.map(function (s) {
+      return '<div class="stat"><div class="stat-l">' + t(s.name) + '</div><div class="stat-v"><span class="lv lv' + s.level + '">' + t(LV[s.level]) + "</span> " + num(s.value, s.key === "curve" ? 0 : s.key === "claims" ? 1 : 2, s.key !== "curve") + esc(s.unit) + '</div><div class="lab">' + esc(String(s.asof).slice(0, 10)) + '</div><p class="note">' + t(s.note) + "</p></div>";
+    }).join("");
+    return '<section class="card"><h2>' + t({ ko: "경기침체 확률 계기판", en: "Recession dashboard" }) + '</h2><p class="sub">' +
+      t({ ko: "경기침체를 미리 알려 준 것으로 알려진 세 가지 신호를 모았습니다. 하나만 켜졌을 때보다 여러 개가 함께 켜질 때 의미가 큽니다.",
+          en: "Three signals with a track record of warning about recessions. Several lighting up together matters more than any one alone." }) + "</p>" +
+      '<div class="stats rc-stats">' + sig + "</div>" +
+      '<h3 class="ad-h3">' + t({ ko: "12개월 안 침체 확률 (1990년~, 회색 = 실제 침체)", en: "Probability of recession within 12 months (since 1990, grey = actual recessions)" }) + "</h3>" +
+      seriesSvg(r.hist.map(function (h) { return [h[0], h[1] * 100]; }), { min: 0, max: 100, shade: r.nber, label: "Recession probability" }) + csvBtn("recession") +
+      '<p class="note">' + t({ ko: "출처: ", en: "Source: " }) + t(r.src) + "</p><footer><p>" + t(UI.disc1) + "</p></footer></section>";
+  }
+  MINI.auctions = function () {
+    var a = data.auctions;
+    if (!a || (!a.results.length && !a.upcoming.length)) return "";
+    var u = a.upcoming[0], r = a.results[0];
+    return miniCard("auctions", { ko: "미국 국채 입찰", en: "US Treasury auctions" },
+      (u ? '<p class="mini-line">' + t({ ko: "다음 ", en: "Next " }) + "<b>" + termTxt(u.term) + "</b> " + mdS(u.date) + "</p>" : "") +
+      (r ? '<p class="mini-line lab">' + t({ ko: "최근 ", en: "Latest " }) + termTxt(r.term) + " " + mdS(r.date) + " · " + num(r.yield, 3) + "% · " + t({ ko: "응찰률 ", en: "bid/cover " }) + num(r.btc, 2) + "</p>" : ""));
+  };
+  function termTxt(x) {  // "29-Year 10-Month" → 29년 10개월
+    var m = /^(\d+)-Year(?: (\d+)-Month)?$/.exec(x || ""), w = /^(\d+)-Week$/.exec(x || "");
+    if (m) return t({ ko: m[1] + "년" + (m[2] ? " " + m[2] + "개월" : ""), en: x });
+    if (w) return t({ ko: w[1] + "주", en: x });
+    return esc(x);
+  }
+  function auctionSection() {
+    var a = data.auctions;
+    if (!a) return "";
+    var term = function (x) { return termTxt(x.term) + (x.kind ? ' <span class="lab">' + x.kind + "</span>" : "") + (x.reopen ? ' <span class="lab">' + t({ ko: "재발행", en: "reopening" }) + "</span>" : ""); };
+    var up = a.upcoming.length ? '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "입찰일", en: "Date" }) + "</th><th>" + t({ ko: "만기", en: "Term" }) + '</th><th class="n">' + t({ ko: "규모", en: "Size" }) + "</th></tr></thead><tbody>" +
+      a.upcoming.map(function (x) { return "<tr><td>" + mdS(x.date) + "</td><td>" + term(x) + '</td><td class="n">' + (x.amt ? "$" + num(x.amt, 0) + "B" : "–") + "</td></tr>"; }).join("") + "</tbody></table></div>"
+      : '<p class="note">' + t({ ko: "발표된 다음 입찰이 아직 자료에 없습니다.", en: "No upcoming auctions in the data yet." }) + "</p>";
+    var res = a.results.map(function (x) {
+      var weak = x.btc != null && x.btc_avg != null && x.btc < x.btc_avg - 0.1;
+      return "<tr><td>" + mdS(x.date) + "</td><td>" + term(x) + '</td><td class="n"><b>' + num(x.yield, 3) + '%</b></td><td class="n' + (weak ? " weak" : "") + '">' + num(x.btc, 2) +
+        (x.btc_avg != null ? ' <span class="lab">(' + num(x.btc_avg, 2) + ")</span>" : "") + '</td><td class="n">' + (x.indirect != null ? num(x.indirect, 0) + "%" : "–") + "</td></tr>";
+    }).join("");
+    return '<section class="card"><h2>' + t({ ko: "미국 국채 입찰", en: "US Treasury auctions" }) + '</h2><p class="sub">' +
+      t({ ko: "미국 재무부가 국채를 새로 팔 때의 일정과 결과입니다. 응찰률(사겠다는 돈 ÷ 판 돈)이 평소보다 낮으면 수요가 약했다는 뜻이고, 그날 장기 금리가 튀는 일이 많습니다.",
+          en: "When the US Treasury sells new notes and bonds, and how it went. A bid-to-cover ratio below its usual level means weak demand, which often pushes long yields up that day." }) + "</p>" +
+      (a.stale ? '<p class="note warn">' + t({ ko: "재무부 자료가 " + a.asof + " 이후 갱신되지 않았습니다. 최신 일정은 재무부 사이트에서 확인하세요.", en: "Treasury data hasn't updated since " + a.asof + ". Check the Treasury site for the latest schedule." }) + "</p>" : "") +
+      '<h3 class="ad-h3">' + t({ ko: "다음 입찰 (중장기물)", en: "Upcoming (notes and bonds)" }) + "</h3>" + up +
+      '<h3 class="ad-h3">' + t({ ko: "최근 결과", en: "Recent results" }) + "</h3>" +
+      '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "입찰일", en: "Date" }) + "</th><th>" + t({ ko: "만기", en: "Term" }) + '</th><th class="n">' + t({ ko: "낙찰 금리", en: "High yield" }) + '</th><th class="n">' + t({ ko: "응찰률 (같은 만기 평균)", en: "Bid/cover (avg)" }) + '</th><th class="n">' + t({ ko: "해외 등 간접 낙찰", en: "Indirect" }) + "</th></tr></thead><tbody>" + res + "</tbody></table></div>" +
+      '<p class="note">' + t({ ko: "빨간 응찰률 = 같은 만기 최근 평균보다 0.1 넘게 낮음. 출처: ", en: "Red bid/cover = more than 0.1 below the recent average for that term. Source: " }) + t(a.src) +
+      ' · <a href="' + esc(safeUrl(a.url)) + '" target="_blank" rel="noopener">TreasuryDirect ›</a></p><footer><p>' + t(UI.disc1) + "</p></footer></section>";
+  }
+  HOME_CARDS.splice(HOME_CARDS.length - 1, 0,
+    ["curve", { ko: "미국 수익률 곡선", en: "US yield curve" }, curveSection],
+    ["recession", { ko: "경기침체 확률 계기판", en: "Recession dashboard" }, recessionSection],
+    ["auctions", { ko: "미국 국채 입찰", en: "US Treasury auctions" }, auctionSection]);
+  CARD_FULL.curve = curveSection; CARD_FULL.recession = recessionSection; CARD_FULL.auctions = auctionSection;
+
+  // ---- PRO: '만약에' 시나리오 계산기 ----
+  var scen = { pce: 0, ur: 0, y2: 0 };
+  function scenProb(s, d) {
+    var x = s.x_now.slice(), keys = s.keys;
+    ["pce", "ur", "y2"].forEach(function (k) {
+      var amt = k === "y2" ? d[k] / 100 : d[k], ef = s.effects[k];
+      Object.keys(ef).forEach(function (f) { var i = keys.indexOf(f); if (i >= 0) x[i] += ef[f] * amt; });
+    });
+    var z = x.map(function (v, i) { return (v - s.mean[i]) / s.scale[i]; });
+    var lo = s.coef.map(function (c, j) { return s.intercept[j] + c.reduce(function (a, b, i) { return a + b * z[i]; }, 0); });
+    var mx = Math.max.apply(null, lo), e = lo.map(function (v) { return Math.exp(v - mx); }), sum = e.reduce(function (a, b) { return a + b; }, 0);
+    return e.map(function (v) { return v / sum; });
+  }
+  var SCEN_IN = [
+    ["pce", { ko: "근원 PCE 물가 (전년비)", en: "Core PCE inflation (y/y)" }, -1, 1, 0.1, "%p"],
+    ["ur", { ko: "실업률", en: "Unemployment rate" }, -1, 1, 0.1, "%p"],
+    ["y2", { ko: "2년 국채 금리 (시장 기대)", en: "2-yr Treasury yield (market pricing)" }, -100, 100, 5, "bp"]];
+  var SCEN_PRESET = [
+    [{ ko: "물가 쇼크", en: "Inflation surprise" }, { pce: 0.3, ur: 0, y2: 25 }],
+    [{ ko: "고용 둔화", en: "Jobs slowdown" }, { pce: 0, ur: 0.4, y2: -25 }],
+    [{ ko: "연착륙", en: "Soft landing" }, { pce: -0.3, ur: 0.1, y2: -15 }],
+    [{ ko: "처음으로", en: "Reset" }, { pce: 0, ur: 0, y2: 0 }]];
+  function scenBars(p, base) {
+    return [0, 1, 2].map(function (i) {
+      var dlt = base ? (p[i] - base[i]) * 100 : null;
+      return '<div class="sc-row"><span class="sc-n">' + t({ ko: UI.classes.ko[i], en: UI.classes.en[i] }) + '</span><span class="sc-bar"><i class="sc-' + i + '" style="width:' + (p[i] * 100).toFixed(1) + '%"></i></span><b class="sc-v">' + pct(p[i]) + "</b>" +
+        (dlt != null ? '<span class="sc-d lab">' + (Math.abs(dlt) < 0.5 ? "±0" : (dlt > 0 ? "+" : "") + Math.round(dlt)) + "%p</span>" : "") + "</div>";
+    }).join("");
+  }
+  function scenUpdate(box) {
+    var s = pro && pro.scenario;
+    if (!s || !box) return;
+    var base = scenProb(s, { pce: 0, ur: 0, y2: 0 }), p = scenProb(s, scen);
+    box.querySelector("[data-scen-out]").innerHTML = scenBars(p, base);
+    SCEN_IN.forEach(function (x) {
+      var el = box.querySelector('[data-scen-v="' + x[0] + '"]');
+      if (el) el.textContent = (scen[x[0]] > 0 ? "+" : "") + num(scen[x[0]], x[0] === "y2" ? 0 : 1) + x[5];
+      var inp = box.querySelector('[data-scen="' + x[0] + '"]');
+      if (inp && +inp.value !== scen[x[0]]) inp.value = scen[x[0]];
+    });
+  }
+  function scenarioHtml(s) {
+    if (!s || !s.coef) return "";
+    var base = scenProb(s, { pce: 0, ur: 0, y2: 0 }), p = scenProb(s, scen);
+    var sliders = SCEN_IN.map(function (x) {
+      var v0 = scen[x[0]];
+      return '<label class="sc-in"><span>' + t(x[1]) + ' <b data-scen-v="' + x[0] + '">' + (v0 > 0 ? "+" : "") + num(v0, x[0] === "y2" ? 0 : 1) + x[5] + '</b></span><input type="range" min="' + x[2] + '" max="' + x[3] + '" step="' + x[4] + '" value="' + scen[x[0]] + '" data-scen="' + x[0] + '"></label>';
+    }).join("");
+    return '<section class="card" data-scen-box><h2>' + t({ ko: "만약에? 시나리오 계산기", en: "What if? Scenario calculator" }) + '</h2><p class="sub">' +
+      t({ ko: "물가·실업률·시장 금리가 지금과 다르게 나오면 2개월 안 연준 결정 확률이 어떻게 바뀌는지, 우리 모델로 바로 계산합니다. (경제 데이터 모델 · " + s.asof + " 기준)",
+          en: "See how the odds of the Fed's next move within two months change if inflation, unemployment or market rates come in differently, computed with our model. (Economic-data model · as of " + s.asof + ")" }) + "</p>" +
+      '<div class="btn-row sc-pre">' + SCEN_PRESET.map(function (x, i) { return '<button type="button" class="tgl" data-scen-pre="' + i + '">' + t(x[0]) + "</button>"; }).join("") + "</div>" +
+      '<div class="sc-ins">' + sliders + "</div>" +
+      '<div class="sc-out" data-scen-out>' + scenBars(p, base) + "</div>" +
+      '<p class="note">' + t({ ko: "오른쪽 숫자는 지금 확률 대비 변화입니다. 연준 발언 반영 전 모델이라 첫 화면 확률과 조금 다를 수 있습니다. 가정에 따른 계산이며 투자 권유가 아닙니다.",
+          en: "The right-hand figures are changes from today's odds. This is the model before Fed remarks are added, so it can differ slightly from the headline odds. A hypothetical calculation, not investment advice." }) + "</p></section>";
+  }
+  app.addEventListener("input", function (e) {
+    var x = e.target.closest && e.target.closest("[data-scen]");
+    if (!x) return;
+    scen[x.dataset.scen] = +x.value;
+    scenUpdate(x.closest("[data-scen-box]"));
+  });
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-scen-pre]");
+    if (!b) return;
+    var pr = SCEN_PRESET[+b.dataset.scenPre][1];
+    scen = { pce: pr.pce, ur: pr.ur, y2: pr.y2 };
+    scenUpdate(b.closest("[data-scen-box]"));
+  });
+
+  // ---- PRO: 연준 유동성 ----
+  function liquidityHtml(q) {
+    if (!q || !q.now) return "";
+    var bn = function (v) { return v == null ? "–" : "$" + num(v / 1000, 2) + "T"; };
+    var ch = function (v) { return v == null ? "–" : (v >= 0 ? "+" : "−") + "$" + num(Math.abs(v), 0) + "B"; };
+    return '<section class="card"><h2>' + t({ ko: "연준 유동성", en: "Fed liquidity" }) + '</h2><p class="sub">' +
+      t({ ko: "시장에 풀린 돈을 대략 '연준 총자산 − 재무부 계좌(TGA) − 역레포'로 봅니다. 늘면 위험자산에 우호적, 줄면 부담이라고 보는 투자자가 많습니다. 매주 목요일 발표(수요일 기준).",
+          en: "Market liquidity is roughly 'Fed assets − Treasury General Account − reverse repo'. Many investors see rises as supportive for risk assets and falls as a headwind. Published weekly (Wednesday levels, released Thursday)." }) + "</p>" +
+      '<div class="now-row">' + statBox({ ko: "순유동성", en: "Net liquidity" }, bn(q.now.net), t({ ko: "4주 ", en: "4 wk " }) + ch(q.chg["4w"]) + " · " + t({ ko: "1년 ", en: "1 yr " }) + ch(q.chg["52w"])) +
+      statBox({ ko: "연준 총자산", en: "Fed assets" }, bn(q.now.assets), "") + statBox({ ko: "재무부 계좌", en: "Treasury account" }, bn(q.now.tga), "") +
+      statBox({ ko: "역레포", en: "Reverse repo" }, "$" + num(q.now.rrp, 0) + "B", "") + "</div>" +
+      '<h3 class="ad-h3">' + t({ ko: "순유동성 (조 달러, 2015년~)", en: "Net liquidity ($ trillion, since 2015)" }) + "</h3>" +
+      seriesSvg(q.hist.map(function (h) { return [h[0], h[4] / 1000]; }), { label: "Net liquidity" }) + csvBtn("liquidity") +
+      '<p class="note">' + t({ ko: "기준일 ", en: "As of " }) + esc(q.asof) + " · " + t(q.src) + "</p></section>";
+  }
+
+  // ---- PRO: 금리 결정일 국채 금리·달러 반응 ----
+  function rateReactHtml(rr) {
+    if (!rr || !rr.items) return "";
+    var f = function (v, u) { return v == null ? "–" : num(v, u === "bp" ? 1 : 2, true) + u; };
+    var rows = ["y2", "y10", "usd"].map(function (k) {
+      var x = rr.items[k];
+      if (!x) return "";
+      var c = function (s) { return s ? '<td class="n">' + f(s.d1, x.unit) + '</td><td class="n">' + f(s.d5, x.unit) + ' <span class="lab">(' + s.n + ")</span></td>" : '<td class="n">–</td><td class="n">–</td>'; };
+      return "<tr><td>" + t(rr.names[k]) + "</td>" + c(x.hike) + c(x.cut) + "</tr>";
+    }).join("");
+    return '<section class="card"><h2>' + t({ ko: "금리 결정일, 국채와 달러는 어떻게 움직였나", en: "How Treasuries and the dollar moved on Fed decision days" }) + "</h2>" +
+      '<p class="sub">' + t(rr.note) + "</p>" +
+      '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">' + t({ ko: "인상 당일", en: "Hike: day" }) + '</th><th class="n">' + t({ ko: "인상 5일 뒤", en: "Hike: +5d" }) + '</th><th class="n">' + t({ ko: "인하 당일", en: "Cut: day" }) + '</th><th class="n">' + t({ ko: "인하 5일 뒤", en: "Cut: +5d" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      '<p class="note">' + t({ ko: "괄호 = 사례 수. 평균값이며 결정이 시장 예상과 같았는지에 따라 크게 다릅니다. CPI·고용 발표일 반응은 과거 발표 날짜 자료를 모으는 중이라 이후에 추가합니다.",
+          en: "Brackets = number of cases. Averages; moves depend heavily on whether the decision was expected. CPI and jobs-day reactions will be added once past release dates are collected." }) + "</p></section>";
+  }
+
+  // ---- 금리 경로 비교: 연준 점도표 vs 시장 vs 우리 모델 (fed_model/investor.py paths) ----
+  function pathAt(p, d) {  // 날짜 d(YYYY-MM-DD)의 세 경로 값
+    var D0 = ymd(p.market.asof), dd = ymd(d), mo = (dd - D0) / (30.4 * 864e5);
+    var mk = p.market.points.filter(function (x) { return mo >= x.from && mo <= x.to; })[0];
+    var md = null;
+    if (p.model && p.model.path) p.model.path.forEach(function (x) { if (x.d <= d) md = x.r; });
+    if (p.model && d > p.model.end && (ymd(d) - ymd(p.model.end)) / 864e5 > 45) md = null;  // 모델 경로는 1년(끝난 뒤 한 달 반까지만 그대로 봄)
+    var sp = p.sep.points.filter(function (x) { return String(x.year) === d.slice(0, 4); })[0];
+    return { market: mk ? mk.rate : null, model: md, sep: sp || null };
+  }
+  function pathsSvg(p) {
+    var W = 640, H = 250, L = 44, R = 14, T = 14, B = 28;
+    var t0 = ymd(p.market.asof).getTime(), lastY = p.sep.points[p.sep.points.length - 1].year, t1 = new Date(lastY, 11, 31).getTime();
+    var X = function (d) { var v = typeof d === "string" ? ymd(d).getTime() : d; return L + (v - t0) / (t1 - t0) * (W - L - R); };
+    var vals = [p.now_mid, p.sep.longrun];
+    p.sep.points.forEach(function (x) { vals.push(x.lo, x.hi, x.median); });
+    p.market.points.forEach(function (x) { vals.push(x.rate); });
+    if (p.model) p.model.path.forEach(function (x) { vals.push(x.r); });
+    vals = vals.filter(function (v) { return v != null; });
+    var step = niceStep((Math.max.apply(null, vals) - Math.min.apply(null, vals)) || 1) / 2, lo = Math.floor(Math.min.apply(null, vals) / step) * step, hi = Math.ceil(Math.max.apply(null, vals) / step) * step;
+    var Y = function (v) { return T + (1 - (v - lo) / (hi - lo)) * (H - T - B); };
+    var g = "", yt = "", xt = "";
+    for (var v = lo; v <= hi + step / 2; v += step) {
+      g += '<line class="g" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>';
+      yt += '<text class="ax" x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + num(v, step >= 1 ? 0 : 2) + "</text>";
+    }
+    for (var y = ymd(p.market.asof).getFullYear() + 1; y <= lastY; y++) xt += '<text class="ax" x="' + X(new Date(y, 0, 1).getTime()).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + y + "</text>";
+    var D0 = ymd(p.market.asof).getTime(), mdate = function (m) { return D0 + m * 30.4 * 864e5; };
+    var mk = p.market.points.map(function (x, i) { return (i ? "L" : "M") + X(mdate(x.from)).toFixed(1) + " " + Y(x.rate).toFixed(1) + "L" + X(mdate(x.to)).toFixed(1) + " " + Y(x.rate).toFixed(1); }).join("");
+    var md = "";
+    if (p.model && p.model.path) {
+      var pp = p.model.path, prev = null;
+      pp.forEach(function (x, i) { md += (i ? "L" + X(x.d).toFixed(1) + " " + Y(prev).toFixed(1) + "L" : "M") + X(x.d).toFixed(1) + " " + Y(x.r).toFixed(1); prev = x.r; });
+      md += "L" + X(p.model.end).toFixed(1) + " " + Y(prev).toFixed(1);
+    }
+    var sep = p.sep.points.map(function (x) {
+      var cx = X(new Date(x.year, 11, 31).getTime()).toFixed(1);
+      return (x.lo != null && x.hi != null ? '<line class="pt-rng" x1="' + cx + '" x2="' + cx + '" y1="' + Y(x.hi).toFixed(1) + '" y2="' + Y(x.lo).toFixed(1) + '"/>' : "") + '<circle class="pt-sep" cx="' + cx + '" cy="' + Y(x.median).toFixed(1) + '" r="5"/>';
+    }).join("");
+    var now = '<line class="sv-zero" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(p.now_mid).toFixed(1) + '" y2="' + Y(p.now_mid).toFixed(1) + '"/>';
+    var lr = p.sep.longrun != null ? '<line class="pt-lr" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(p.sep.longrun).toFixed(1) + '" y2="' + Y(p.sep.longrun).toFixed(1) + '"/>' : "";
+    return '<div class="legend cv-legend"><span><i class="cv-k"></i>' + t({ ko: "시장 (단기 국채)", en: "Market (T-bills/notes)" }) + "</span>" +
+      (md ? '<span><i class="cv-k b"></i>' + t({ ko: "우리 모델", en: "Our model" }) + "</span>" : "") +
+      '<span><i class="pt-k"></i>' + t({ ko: "연준 점도표 중간값 (막대 = 범위)", en: "Fed dots median (bar = range)" }) + "</span>" +
+      '<span><i class="cv-k c"></i>' + t({ ko: "지금 금리 · 장기 중립(점도표)", en: "Now · long-run neutral (dots)" }) + "</span></div>" +
+      '<div class="sv"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Rate paths">' + g + yt + xt + now + lr +
+      '<path class="sv-line" d="' + mk + '"/>' + (md ? '<path class="sv-line b" d="' + md + '"/>' : "") + sep + "</svg></div>";
+  }
+  MINI.paths = function () {
+    var p = data.paths;
+    if (!p || !p.sep) return "";
+    var y = String(ymd(p.market.asof).getFullYear() + 1), a = pathAt(p, y + "-12-31");
+    var f = function (v) { return v == null ? "–" : num(v, 2) + "%"; };
+    return miniCard("paths", { ko: "금리 경로: 연준 vs 시장 vs 우리", en: "Rate path: Fed vs market vs us" },
+      '<p class="mini-line">' + t({ ko: y + "년 말 · 연준 ", en: "End-" + y + " · Fed " }) + "<b>" + f(a.sep && a.sep.median) + "</b>" + t({ ko: " · 시장 ", en: " · market " }) + "<b>" + f(a.market) + "</b>" +
+      (a.model != null ? t({ ko: " · 우리 ", en: " · us " }) + "<b>" + f(a.model) + "</b>" : "") + "</p>", t({ ko: "지금 ", en: "Now " }) + num(p.now_mid, 3) + "%");
+  };
+  function pathsSection() {
+    var p = data.paths;
+    if (!p || !p.sep) return "";
+    var f = function (v) { return v == null ? "–" : num(v, 2) + "%"; };
+    var years = p.sep.points.map(function (x) { return x.year; });
+    var rows = years.map(function (y) {
+      var a = pathAt(p, y + "-12-31");
+      return "<tr><td>" + t({ ko: y + "년 말", en: "End-" + y }) + '</td><td class="n"><b>' + f(a.sep && a.sep.median) + '</b> <span class="lab">' + (a.sep && a.sep.lo != null ? num(a.sep.lo, 2) + "–" + num(a.sep.hi, 2) : "") + '</span></td><td class="n">' + f(a.market) + '</td><td class="n">' + f(a.model) + "</td></tr>";
+    }).join("");
+    var a1 = pathAt(p, years[1] + "-12-31"), gap = a1.sep && a1.market != null ? (a1.market - a1.sep.median) * 100 : null;
+    return '<section class="card"><h2>' + t({ ko: "금리 경로: 연준 점도표 vs 시장 vs 우리 모델", en: "Rate path: Fed dots vs market vs our model" }) + '</h2><p class="sub">' +
+      t({ ko: "앞으로 미국 정책금리가 어디로 갈지에 대한 세 가지 시각입니다. 연준 위원들의 전망(점도표), 단기 국채 금리에 담긴 시장 기대, 우리 모델의 경로를 한 그래프에 겹쳤습니다.",
+          en: "Three views of where US policy rates are heading: Fed officials' projections (dot plot), market expectations embedded in short-dated Treasury yields, and our model's path." }) + "</p>" +
+      '<div class="now-row">' + statBox({ ko: "지금 목표범위", en: "Target range now" }, num(p.target[0], 2) + "–" + num(p.target[1], 2) + "%", t({ ko: "실효금리 ", en: "Effective " }) + num(p.effr, 2) + "%") +
+      statBox({ ko: "장기 중립금리 (점도표)", en: "Long-run neutral (dots)" }, f(p.sep.longrun), t({ ko: "경제전망 ", en: "Projections " }) + mdS(p.sep.date)) +
+      (gap != null ? statBox({ ko: years[1] + "년 말: 시장 − 연준", en: "End-" + years[1] + ": market − Fed" }, num(gap, 0, true) + "bp", t(gap > 0 ? { ko: "시장이 더 높게 봄", en: "market sees higher" } : { ko: "시장이 더 낮게 봄", en: "market sees lower" })) : "") + "</div>" +
+      pathsSvg(p) +
+      '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">' + t({ ko: "연준 점도표 (범위)", en: "Fed dots (range)" }) + '</th><th class="n">' + t({ ko: "시장", en: "Market" }) + '</th><th class="n">' + t({ ko: "우리 모델", en: "Our model" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" + csvBtn("paths") +
+      '<p class="note">' + t(p.note) + " " + t({ ko: "우리 모델 경로는 앞으로 1년만 계산합니다. 출처: ", en: "Our model path covers the next year only. Source: " }) + t(p.src) + "</p>" +
+      "<footer><p>" + t(UI.disc1) + "</p></footer></section>";
+  }
+  HOME_CARDS.splice(1, 0, ["paths", { ko: "금리 경로: 연준 vs 시장 vs 우리", en: "Rate path: Fed vs market vs us" }, pathsSection]);
+  CARD_FULL.paths = pathsSection;
+
+  // ---- 방법론 · 모델 변경 기록 (fed_model/methodology.py) ----
+  function qualityHtml() {  // 데이터 품질 점검 (fed_model/quality.py)
+    var q = data && data.quality;
+    if (!q) return "";
+    var rows = q.issues.map(function (x) {
+      return "<li><b>" + t({ ko: x.name, en: x.id }) + "</b> " + (x.kind === "stale"
+        ? t({ ko: "갱신 지연 — 마지막 " + x.last + " (" + x.days + "일 전)", en: "not updated — last " + x.last + " (" + x.days + " days ago)" })
+        : t({ ko: "이상값 확인 중 — " + x.prev + " → " + x.value + " (평소 변화의 " + x.z + "배)", en: "unusual jump under review — " + x.prev + " → " + x.value + " (" + x.z + "× normal)" })) + "</li>";
+    }).join("");
+    return '<section class="card"><h2>' + t({ ko: "데이터 점검", en: "Data checks" }) + '</h2><p class="sub">' +
+      t({ ko: "업데이트할 때마다 자료 " + q.n_series + "개가 멈추지 않았는지, 갑자기 튀지 않았는지 자동으로 확인합니다. 이상값은 지우지 않고 확인 중으로 표시합니다.",
+          en: "Every update automatically checks " + q.n_series + " series for stalls and sudden jumps. Unusual values are flagged for review, not deleted." }) + "</p>" +
+      (rows ? '<ul class="plain">' + rows + "</ul>" : '<p class="note">' + t({ ko: "지금은 문제가 없습니다.", en: "No problems right now." }) + "</p>") +
+      '<p class="note">' + t({ ko: "점검 시각 ", en: "Checked " }) + esc(q.checked.replace("T", " ").replace("Z", " UTC")) + "</p></section>";
+  }
+  function methodView() {
+    var m = data && data.method;
+    if (!m) return '<section class="card"><p class="sub">' + t({ ko: "방법론 자료가 다음 업데이트 때 나타납니다.", en: "The methodology appears with the next update." }) + "</p></section>";
+    var secs = m.sections.map(function (s) {
+      return '<section class="card"><h2>' + t(s.title) + "</h2>" + s.body.map(function (b) { return '<p class="lead-p">' + t(b) + "</p>"; }).join("") +
+        (s.features ? '<h3 class="ad-h3">' + t({ ko: "모델에 들어가는 특성", en: "Model features" }) + '</h3><ul class="plain">' + s.features.map(function (f) { return "<li>" + t(f.name) + "</li>"; }).join("") + "</ul>" : "") + "</section>";
+    }).join("");
+    var log = '<section class="card"><h2>' + t({ ko: "모델 변경 기록", en: "Model change log" }) + '</h2><p class="sub">' +
+      t({ ko: "계산 방식이 바뀐 날만 적습니다. 지금 버전: ", en: "Only changes to how numbers are computed. Current version: " }) + "<code>" + esc(m.model_version) + "</code></p>" +
+      '<ul class="mlog">' + m.changelog.map(function (c) { return "<li><b>" + esc(c.date) + "</b><span>" + t(c.text) + "</span></li>"; }).join("") + "</ul></section>";
+    var src = '<section class="card"><h2>' + t({ ko: "데이터 출처", en: "Data sources" }) + '</h2><ul class="plain" lang="ko">' + m.sources.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></section>";
+    return qualityHtml() + secs + log + src + "<footer><p>" + t(UI.disc1) + "</p></footer>";
+  }
+
+  // ---- 미국 경제 대시보드: 성장 나우캐스트 · 기대인플레 · 임금 (fed_model/investor.py econ_dash) ----
+  var INFL_NAME = {
+    T5YIE: { ko: "시장: 5년 기대인플레 (BEI)", en: "Market: 5-yr breakeven" }, T10YIE: { ko: "시장: 10년 기대인플레 (BEI)", en: "Market: 10-yr breakeven" },
+    T5YIFR: { ko: "시장: 5년 뒤 5년 (5y5y)", en: "Market: 5y5y forward" }, EXPINF1YR: { ko: "클리블랜드 연은 모델: 1년", en: "Cleveland Fed model: 1 yr" },
+    EXPINF2YR: { ko: "클리블랜드 연은 모델: 2년", en: "Cleveland Fed model: 2 yr" }, EXPINF10YR: { ko: "클리블랜드 연은 모델: 10년", en: "Cleveland Fed model: 10 yr" } };
+  var WAGE_NAME = {
+    atl: { ko: "애틀랜타 연은 임금 추적 (중위, 3개월 평균)", en: "Atlanta Fed wage tracker (median, 3-mo avg)" }, ahe: { ko: "평균 시간당 임금 (전년비)", en: "Average hourly earnings (y/y)" },
+    eci: { ko: "고용비용지수 (전년비, 분기)", en: "Employment cost index (y/y, quarterly)" }, ulc: { ko: "단위노동비용 (전년비, 분기)", en: "Unit labour costs (y/y, quarterly)" } };
+  MINI.econ = function () {
+    var e = data.econ;
+    if (!e || !e.gdpnow) return "";
+    var f = function (k) { return (e.infl.filter(function (x) { return x.key === k; })[0] || {}).now; };
+    var w = e.wages[0] || {};
+    return miniCard("econ", { ko: "미국 경제 대시보드", en: "US economy dashboard" },
+      '<ul class="mini-rows">' +
+      "<li><span>" + t({ ko: "성장 (GDPNow " + e.gdpnow.q + ")", en: "Growth (GDPNow " + e.gdpnow.q + ")" }) + "</span><b>" + num(e.gdpnow.now, 1) + "%</b><span></span></li>" +
+      "<li><span>" + t({ ko: "기대인플레 5y5y", en: "Inflation exp. 5y5y" }) + "</span><b>" + num(f("T5YIFR"), 2) + "%</b><span></span></li>" +
+      "<li><span>" + t({ ko: "임금 (애틀랜타 연은)", en: "Wages (Atlanta Fed)" }) + "</span><b>" + num(w.now, 1) + "%</b><span></span></li></ul>");
+  };
+  function econSection() {
+    var e = data.econ;
+    if (!e || !e.gdpnow) return "";
+    var g = e.gdpnow;
+    var trk = g.track.slice().reverse().map(function (x) {
+      var d = x.actual != null ? x.now - x.actual : null;
+      return "<tr><td>" + esc(x.q) + '</td><td class="n">' + num(x.now, 1) + '%</td><td class="n"><b>' + (x.actual != null ? num(x.actual, 1) + "%" : t({ ko: "발표 전", en: "pending" })) + '</b></td><td class="n lab">' + (d != null ? num(d, 1, true) + "%p" : "") + "</td></tr>";
+    }).join("");
+    var inf = e.infl.map(function (x) {
+      return "<tr><td>" + t(INFL_NAME[x.key] || { ko: x.key, en: x.key }) + '</td><td class="n"><b>' + num(x.now, 2) + '%</b></td><td class="n">' + num(x.yago, 2) + '%</td><td class="n lab">' + esc(String(x.asof).slice(0, 7)) + "</td></tr>";
+    }).join("");
+    var wg = e.wages.map(function (x) {
+      return "<tr><td>" + t(WAGE_NAME[x.key]) + '</td><td class="n"><b>' + num(x.now, 1) + '%</b></td><td class="n">' + num(x.yago, 1) + '%</td><td class="n lab">' + esc(x.asof || "–") + "</td></tr>";
+    }).join("");
+    var head = function (a) { return '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">' + t({ ko: "지금", en: "Now" }) + '</th><th class="n">' + t({ ko: "1년 전", en: "1 yr ago" }) + '</th><th class="n">' + t({ ko: "기준", en: "As of" }) + "</th></tr></thead><tbody>" + a + "</tbody></table></div>"; };
+    return '<section class="card"><h2>' + t({ ko: "미국 경제 대시보드", en: "US economy dashboard" }) + '</h2><p class="sub">' +
+      t({ ko: "연준이 금리를 정할 때 보는 세 축(성장·물가 기대·임금)을 한 화면에 모았습니다.", en: "The three things the Fed watches when setting rates (growth, inflation expectations, wages) on one screen." }) + "</p>" +
+      '<div class="now-row">' + statBox({ ko: "이번 분기 성장 추정", en: "This quarter's growth estimate" }, num(g.now, 1) + "%", t({ ko: "애틀랜타 연은 GDPNow · " + g.q, en: "Atlanta Fed GDPNow · " + g.q })) +
+      statBox({ ko: "GDPNow 평균 오차", en: "GDPNow average miss" }, "±" + num(g.mae, 1) + "%p", t({ ko: "최근 " + g.n + "분기, 실제 GDP와 비교", en: "vs actual GDP, last " + g.n + " quarters" })) + "</div>" +
+      '<h3 class="ad-h3">' + t({ ko: "성장: 나우캐스트 vs 실제 GDP (전기비 연율)", en: "Growth: nowcast vs actual GDP (q/q annualised)" }) + "</h3>" +
+      '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "분기", en: "Quarter" }) + '</th><th class="n">GDPNow</th><th class="n">' + t({ ko: "실제", en: "Actual" }) + '</th><th class="n">' + t({ ko: "차이", en: "Miss" }) + "</th></tr></thead><tbody>" + trk + "</tbody></table></div>" + csvBtn("gdpnow") +
+      '<p class="note">' + t({ ko: "GDPNow는 각 분기 첫 GDP 발표 직전의 마지막 추정치이고, '실제'는 그 뒤 수정된 최신 값입니다.", en: "GDPNow is the last estimate before each quarter's first GDP release; 'actual' is the latest revised figure." }) + "</p>" +
+      '<h3 class="ad-h3">' + t({ ko: "기대인플레", en: "Inflation expectations" }) + "</h3>" + head(inf) +
+      seriesSvg(e.infl_hist.map(function (h) { return [h[0], h[1]]; }), { label: "5y5y", extra: [{ pts: e.infl_hist.map(function (h) { return [h[0], h[2]]; }) }] }) + csvBtn("infl") +
+      '<p class="note">' + t({ ko: "실선 = 시장 5y5y, 점선 = 클리블랜드 연은 1년. 연준 목표는 2%(PCE 기준)이고, 시장 BEI는 CPI 기준이라 보통 0.2~0.3%p 높게 나옵니다.",
+        en: "Solid = market 5y5y, dashed = Cleveland Fed 1-yr. The Fed targets 2% PCE; breakevens are CPI-based and usually run 0.2–0.3pp higher." }) + "</p>" +
+      '<h3 class="ad-h3">' + t({ ko: "임금", en: "Wages" }) + "</h3>" + head(wg) +
+      seriesSvg(e.wage_hist.map(function (h) { return [h[0], h[1]]; }), { label: "wages", extra: [{ pts: e.wage_hist.map(function (h) { return [h[0], h[2]]; }) }] }) + csvBtn("wages") +
+      '<p class="note">' + t({ ko: "실선 = 애틀랜타 연은 임금 추적, 점선 = 평균 시간당 임금. 임금 상승률 3.5% 안팎이 물가 2%와 맞는 수준으로 흔히 봅니다. 출처: ", en: "Solid = Atlanta Fed tracker, dashed = average hourly earnings. Wage growth around 3.5% is often seen as consistent with 2% inflation. Source: " }) + t(e.src) + "</p>" +
+      "<footer><p>" + t(UI.disc1) + "</p></footer></section>";
+  }
+  HOME_CARDS.splice(2, 0, ["econ", { ko: "미국 경제 대시보드", en: "US economy dashboard" }, econSection]);
+  CARD_FULL.econ = econSection;
+
+  // ---- PRO: 기간 프리미엄 ----
+  function termPremiumHtml(p) {
+    if (!p || p.tp == null) return "";
+    return '<section class="card"><h2>' + t({ ko: "10년 국채 기간 프리미엄", en: "10-yr Treasury term premium" }) + '</h2><p class="sub">' +
+      t({ ko: "10년 금리를 '앞으로 10년 단기금리 기대 평균'과 '오래 묶이는 위험에 대한 보상(기간 프리미엄)'으로 나눕니다. 기간 프리미엄이 오르면 연준과 상관없이 장기 금리가 오를 수 있습니다.",
+          en: "Splits the 10-yr yield into 'expected average short rate over 10 years' and 'compensation for locking money up' (term premium). A rising term premium can lift long yields regardless of the Fed." }) + "</p>" +
+      '<div class="now-row">' + statBox({ ko: "기간 프리미엄", en: "Term premium" }, num(p.tp, 2) + "%", t({ ko: "1개월 ", en: "1 mo " }) + num(p.chg["1m"], 0, true) + "bp · " + t({ ko: "1년 ", en: "1 yr " }) + num(p.chg["1y"], 0, true) + "bp") +
+      statBox({ ko: "금리 기대 부분", en: "Rate-expectation part" }, num(p.expect, 2) + "%", t({ ko: "10년 금리 ", en: "10-yr yield " }) + num(p.y10, 2) + "%") +
+      statBox({ ko: "1990년 이후 위치", en: "Percentile since 1990" }, pct(p.pctile), t({ ko: "높을수록 보상이 큼", en: "higher = more compensation" })) + "</div>" +
+      seriesSvg(p.hist.map(function (h) { return [h[0], h[1]]; }), { zero: true, label: "Term premium", extra: [{ pts: p.hist.map(function (h) { return [h[0], h[2] != null && h[1] != null ? h[2] - h[1] : null]; }) }] }) + csvBtn("term") +
+      '<p class="note">' + t({ ko: "실선 = 기간 프리미엄, 점선 = 금리 기대 부분 (둘을 더하면 10년 무이표 금리). 기준일 ", en: "Solid = term premium, dashed = rate-expectation part (they sum to the 10-yr zero-coupon yield). As of " }) + esc(p.asof) + " · " + t(p.src) + "</p></section>";
+  }
+
+  // ---- 나라별 실질금리 (정책금리 − 물가) 와 미국과의 차이: 공개 데이터만으로 앱에서 계산 ----
+  function realRates() {
+    if (!data || !data.meta || data.meta.target_high == null) return [];
+    var cpi = function (x) { var tl = (x.tiles || []).filter(function (t0) { return /^cpi/.test(t0.key); })[0]; return tl && tl.value != null ? tl : null; };
+    var usInf = null;
+    (data.groups || []).forEach(function (g) { (g.rows || []).forEach(function (r) { if (r.key === "pce_yoy" && r.value != null) usInf = r; }); });
+    var out = [];
+    if (usInf) out.push({ tab: "overview", name: UI.tabOverview, rate: (data.meta.target_low + data.meta.target_high) / 2, infl: usInf.value, asof: usInf.asof, m: { ko: "PCE", en: "PCE" } });
+    [["korea", UI.tabKorea], ["ea", UI.tabEA], ["jp", UI.tabJP], ["cn", UI.tabCN], ["ch", UI.tabCH], ["gb", UI.tabGB], ["ca", UI.tabCA], ["aus", UI.tabAUS]].forEach(function (x) {
+      var k = data[x[0]], c = k && cpi(k);
+      if (!k || !c || k.now.base == null) return;
+      out.push({ tab: x[0], name: x[1], rate: k.now.base, infl: c.value, asof: c.asof, m: c.name });
+    });
+    var us = out[0] && out[0].tab === "overview" ? out[0] : null;
+    out.forEach(function (r) { r.real = r.rate - r.infl; r.gap = us ? r.rate - us.rate : null; r.rgap = us ? r.real - us.real : null; });
+    return out.sort(function (a, b) { return b.real - a.real; });
+  }
+  MINI.realrates = function () {
+    var rr = realRates();
+    if (rr.length < 3) return "";
+    var hi = rr[0], lo = rr[rr.length - 1];
+    return miniCard("realrates", { ko: "나라별 실질금리", en: "Real policy rates by country" },
+      '<p class="mini-line">' + t({ ko: "가장 높음 ", en: "Highest " }) + t(hi.name) + " <b>" + num(hi.real, 1, true) + "%</b> · " + t({ ko: "가장 낮음 ", en: "lowest " }) + t(lo.name) + " <b>" + num(lo.real, 1, true) + "%</b></p>");
+  };
+  function realRatesSection() {
+    var rr = realRates();
+    if (rr.length < 3) return "";
+    var mx = Math.max.apply(null, rr.map(function (r) { return Math.abs(r.real); })) || 1;
+    var rows = rr.map(function (r) {
+      var w = Math.round(Math.abs(r.real) / mx * 50);
+      return "<tr><td>" + t(r.name) + '</td><td class="n">' + num(r.rate, 2) + '%</td><td class="n">' + num(r.infl, 1) + '% <span class="lab">' + esc(r.asof || "") + '</span></td><td class="n"><b>' + num(r.real, 2, true) + "%</b></td>" +
+        '<td class="rr-bar"><span class="rr-z"><i class="' + (r.real >= 0 ? "pos" : "neg") + '" style="width:' + w + "%;" + (r.real >= 0 ? "left:50%" : "right:50%") + '"></i></span></td>' +
+        '<td class="n">' + (r.tab === "overview" ? "–" : num(r.gap, 2, true) + "%p") + '</td><td class="n">' + (r.tab === "overview" ? "–" : num(r.rgap, 2, true) + "%p") + "</td></tr>";
+    }).join("");
+    return '<section class="card"><h2>' + t({ ko: "나라별 실질금리", en: "Real policy rates by country" }) + '</h2><p class="sub">' +
+      t({ ko: "실질금리 = 정책금리 − 물가 상승률. 플러스면 긴축적, 마이너스면 완화적으로 봅니다. 미국과의 금리차가 클수록 돈이 금리 높은 쪽으로 움직이려는 압력이 커져 환율에 영향을 줍니다.",
+          en: "Real rate = policy rate − inflation. Positive is restrictive, negative is loose. The wider the gap with the US, the stronger the pull of money toward the higher-yielding side, which moves exchange rates." }) + "</p>" +
+      '<div class="tbl"><table class="cmp rr"><thead><tr><th></th><th class="n">' + t({ ko: "정책금리", en: "Policy rate" }) + '</th><th class="n">' + t({ ko: "물가", en: "Inflation" }) + '</th><th class="n">' + t({ ko: "실질금리", en: "Real rate" }) + "</th><th></th>" +
+      '<th class="n">' + t({ ko: "미국과 금리차", en: "Gap vs US" }) + '</th><th class="n">' + t({ ko: "실질 금리차", en: "Real gap vs US" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" + csvBtn("realrates") +
+      '<p class="note">' + t({ ko: "물가는 각 나라 소비자물가 전년비(미국은 PCE 물가), 정책금리는 각 탭과 같은 값입니다. 물가는 과거 값이라 앞으로의 실질금리와는 다를 수 있습니다.",
+        en: "Inflation is each country's CPI y/y (PCE for the US); policy rates match each country tab. Inflation is backward-looking, so forward real rates can differ." }) + "</p>" +
+      "<footer><p>" + t(UI.disc1) + "</p></footer></section>";
+  }
+  HOME_CARDS.splice(3, 0, ["realrates", { ko: "나라별 실질금리", en: "Real policy rates by country" }, realRatesSection]);
+  CARD_FULL.realrates = realRatesSection;
+
+  // ---- CSV 내려받기 (PRO): 우리가 계산한 값과 공공 데이터만. 제3자 권리 데이터(무디스·미시간대 등)는 넣지 않는다 ----
+  var CSV = {
+    curve: function () { var c = data.curve; return c && { name: "us_yield_spread", src: c.src, head: ["month", "10y_3m_pp", "10y_2y_pp"], rows: c.hist }; },
+    curve_now: function () { var c = data.curve; return c && { name: "us_yield_curve", src: c.src, head: ["maturity"].concat(c.snaps.map(function (x) { return x.date; })),
+      rows: c.tenors.map(function (tn, i) { return [tn.en].concat(c.snaps.map(function (x) { return x.y[i]; })); }) }; },
+    recession: function () { var r = data.recession; return r && { name: "us_recession_probability", src: r.src, head: ["month", "prob_12m"], rows: r.hist }; },
+    paths: function () { var p = data.paths; return p && { name: "us_rate_paths", src: p.src, head: ["year_end", "fed_dots_median", "fed_dots_low", "fed_dots_high", "market", "our_model"],
+      rows: p.sep.points.map(function (x) { var a = pathAt(p, x.year + "-12-31"); return [x.year, x.median, x.lo, x.hi, a.market, a.model]; }) }; },
+    infl: function () { var e = data.econ; return e && { name: "us_inflation_expectations", src: e.src, head: ["month", "market_5y5y", "cleveland_fed_1y"], rows: e.infl_hist }; },
+    wages: function () { var e = data.econ; return e && { name: "us_wages", src: e.src, head: ["month", "atlanta_fed_tracker", "avg_hourly_earnings_yoy"], rows: e.wage_hist }; },
+    gdpnow: function () { var e = data.econ; return e && { name: "gdpnow_vs_actual", src: e.src, head: ["quarter", "gdpnow", "actual"], rows: e.gdpnow.track.map(function (x) { return [x.q, x.now, x.actual]; }) }; },
+    realrates: function () { var rr = realRates(); return rr.length && { name: "real_policy_rates", src: { ko: "각국 중앙은행·통계청 (이 앱의 나라별 화면)", en: "Central banks and statistics offices (this app's country screens)" },
+      head: ["country", "policy_rate", "inflation", "inflation_asof", "real_rate", "gap_vs_us", "real_gap_vs_us"], rows: rr.map(function (r) { return [tt(r.name), r.rate, r.infl, r.asof, +r.real.toFixed(3), r.gap == null ? "" : +r.gap.toFixed(3), r.rgap == null ? "" : +r.rgap.toFixed(3)]; }) }; },
+    liquidity: function () { var q = pro && pro.liquidity; return q && { name: "fed_net_liquidity", src: q.src, head: ["week", "fed_assets_bn", "tga_bn", "reverse_repo_bn", "net_liquidity_bn"], rows: q.hist }; },
+    term: function () { var q = pro && pro.term_premium; return q && { name: "term_premium_10y", src: q.src, head: ["month", "term_premium", "zero_coupon_10y"], rows: q.hist }; },
+    calib: function () { var v = pro && pro.validation; return v && { name: "fomc_model_calibration", src: { ko: "이 앱의 FOMC 모델 검증 (" + v.model_version + ")", en: "This app's FOMC model validation (" + v.model_version + ")" },
+      head: ["prob_from", "prob_to", "n", "stated_avg", "actual_freq"], rows: v.calib.map(function (c) { return [c.lo, c.hi, c.n, c.pred, c.obs]; }) }; }
+  };
+  function csvBtn(key) {
+    if (!pro || !CSV[key]) return "";
+    return '<button type="button" class="linkbtn csv-btn" data-csv="' + key + '">' + t({ ko: "CSV로 받기", en: "Download CSV" }) + "</button>";
+  }
+  function csvDownload(key) {
+    var d = CSV[key] && CSV[key]();
+    if (!d) return;
+    var q = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = ["# " + tt(d.src) + " · " + tt({ ko: "연준 금리 전망 앱", en: "Fed Rate Outlook app" }) + " · " + (data.meta.updated_at || data.meta.generated), d.head.join(",")]
+      .concat(d.rows.map(function (r) { return r.map(q).join(","); }));
+    var blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });  // 엑셀에서 한글이 깨지지 않도록 BOM
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = d.name + "_" + data.meta.generated + ".csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-csv]");
+    if (b) csvDownload(b.dataset.csv);
+  });
+
+  // ---- 한국 투자자용: 한국 금리와 한미 금리차 (무료) · 원/달러와 금리차 · 한국은행 결정일 반응 (PRO) ----
+  MINI.krrates = function () {
+    var k = data.kr_rates;
+    if (!k || !k.snaps) return "";
+    var g = k.gap_now;
+    return miniCard("krrates", { ko: "한국 금리와 한미 금리차", en: "Korea rates and the US gap" },
+      '<ul class="mini-rows">' +
+      "<li><span>" + t({ ko: "기준금리 차 (한−미)", en: "Policy gap (KR−US)" }) + "</span><b>" + num(g.policy, 2, true) + "%p</b><span></span></li>" +
+      "<li><span>" + t({ ko: "국고채 3년 − 미국 2년", en: "3-yr KTB − US 2-yr" }) + "</span><b>" + num(g.short, 2, true) + "%p</b><span></span></li>" +
+      "<li><span>" + t({ ko: "국고채 10년 − 미국 10년", en: "10-yr KTB − US 10-yr" }) + "</span><b>" + num(g.long, 2, true) + "%p</b><span></span></li></ul>", mdS(k.asof));
+  };
+  function krRatesSection() {
+    var k = data.kr_rates;
+    if (!k || !k.snaps) return "";
+    var f = function (v) { return v == null ? "–" : num(v, 2) + "%"; };
+    var rows = [0, 1, 2].map(function (i) {
+      var n = k.snaps[0], y = k.snaps[2];
+      return "<tr><td>" + t(k.tenors[i]) + ' <span class="lab">vs ' + t(k.us_tenors[i]) + '</span></td><td class="n"><b>' + f(n.kr[i]) + '</b></td><td class="n">' + f(n.us[i]) +
+        '</td><td class="n"><b>' + (n.kr[i] != null && n.us[i] != null ? num(n.kr[i] - n.us[i], 2, true) + "%p" : "–") + '</b></td><td class="n lab">' +
+        (y.kr[i] != null && y.us[i] != null ? num(y.kr[i] - y.us[i], 2, true) + "%p" : "–") + "</td></tr>";
+    }).join("");
+    var kshape = k.snaps[0].kr[2] - k.snaps[0].kr[1];
+    return '<section class="card"><h2>' + t({ ko: "한국 금리와 한미 금리차", en: "Korea rates and the US gap" }) + '</h2><p class="sub">' +
+      t({ ko: "한국 기준금리와 국고채 금리를 미국과 나란히 봅니다. 한국이 미국보다 낮으면(마이너스) 돈이 미국 쪽으로 가려는 압력이 생겨 원화에 부담이 될 수 있습니다.",
+          en: "Korea's policy rate and government bond yields side by side with the US. When Korea is below the US (negative gap), money is pulled toward the US, which can weigh on the won." }) + "</p>" +
+      '<div class="now-row">' + statBox({ ko: "기준금리 차 (한−미)", en: "Policy gap (KR−US)" }, num(k.gap_now.policy, 2, true) + "%p", "") +
+      statBox({ ko: "국고채 10년 − 3년", en: "KTB 10y − 3y" }, num(kshape, 2, true) + "%p", t(kshape < 0 ? { ko: "역전", en: "inverted" } : { ko: "정상", en: "normal" })) + "</div>" +
+      '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">' + t({ ko: "한국", en: "Korea" }) + '</th><th class="n">' + t({ ko: "미국", en: "US" }) + '</th><th class="n">' + t({ ko: "차이 (한−미)", en: "Gap (KR−US)" }) + '</th><th class="n">' + t({ ko: "1년 전 차이", en: "Gap 1 yr ago" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      '<h3 class="ad-h3">' + t({ ko: "한미 금리차 추이 (월평균, 2008년~)", en: "US–Korea rate gap (monthly avg, since 2008)" }) + "</h3>" +
+      seriesSvg(k.hist.map(function (h) { return [h[0], h[1]]; }), { zero: true, label: "policy gap", extra: [{ pts: k.hist.map(function (h) { return [h[0], h[3]]; }) }] }) +
+      '<p class="note">' + t({ ko: "실선 = 기준금리 차, 점선 = 10년 국채 금리 차. 0보다 아래면 한국 금리가 더 낮습니다. 출처: ", en: "Solid = policy-rate gap, dashed = 10-yr yield gap. Below zero means Korea is lower. Source: " }) + t(k.src) + "</p>" +
+      csvBtn("krrates") + "<footer><p>" + t(UI.disc1) + "</p></footer></section>";
+  }
+  HOME_CARDS.splice(4, 0, ["krrates", { ko: "한국 금리와 한미 금리차", en: "Korea rates and the US gap" }, krRatesSection]);
+  CARD_FULL.krrates = krRatesSection;
+  CSV.krrates = function () { var k = data.kr_rates; return k && { name: "korea_us_rate_gap", src: k.src, head: ["month", "policy_gap_kr_minus_us", "ktb3_minus_ust2", "ktb10_minus_ust10"], rows: k.hist }; };
+
+  function krwEvidenceHtml(s) {
+    if (!s || !s.fits) return "";
+    var g = s.groups, row = function (name, x) { return "<tr><td>" + t(name) + '</td><td class="n"><b>' + (x.avg == null ? "–" : num(x.avg, 1, true) + "%") + '</b></td><td class="n">' + pct(x.up) + '</td><td class="n lab">' + x.n + "</td></tr>"; };
+    var fits = s.fits.map(function (f) { return "<tr><td>" + t({ ko: f.h + "개월", en: f.h + " mo" }) + '</td><td class="n">' + num(f.beta, 2, true) + '%</td><td class="n">' + num(f.r2 * 100, 1) + '%</td><td class="n lab">' + f.n + "</td></tr>"; }).join("");
+    return '<section class="card"><h2>' + t({ ko: "원/달러와 한미 금리차, 실제로 얼마나 관련 있나", en: "USD/KRW and the rate gap: how related, really?" }) + '</h2><p class="sub">' + t(s.note) + "</p>" +
+      '<div class="now-row">' + statBox({ ko: "원/달러", en: "USD/KRW" }, num(s.krw_now, 1), mdS(s.krw_asof)) +
+      statBox({ ko: "금리차 (미국 2년 − 국고채 3년)", en: "Gap (US 2y − KTB 3y)" }, num(s.gap_now, 2, true) + "%p", t({ ko: "1년 변화 ", en: "1-yr change " }) + num(s.gap_12m_chg, 2, true) + "%p") + "</div>" +
+      '<h3 class="ad-h3">' + t({ ko: "1년 동안 금리차가 움직였을 때 원/달러 1년 변화 (" + s.since.slice(0, 4) + "년~)", en: "USD/KRW 1-yr change by how the gap moved over the year (since " + s.since.slice(0, 4) + ")" }) + "</h3>" +
+      '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">' + t({ ko: "평균", en: "Average" }) + '</th><th class="n">' + t({ ko: "원화 약세 비율", en: "Won weaker" }) + '</th><th class="n">' + t({ ko: "사례", en: "Cases" }) + "</th></tr></thead><tbody>" +
+      row({ ko: "미국 쪽으로 0.25%p 넘게 벌어짐", en: "Widened toward the US by 0.25pp+" }, g.wider) + row({ ko: "거의 그대로", en: "Roughly unchanged" }, g.flat) + row({ ko: "0.25%p 넘게 좁혀짐", en: "Narrowed by 0.25pp+" }, g.narrower) + "</tbody></table></div>" +
+      '<details class="more"><summary>' + t({ ko: "회귀 결과 (금리차 1%p 변화당 원/달러 %)", en: "Regression (USD/KRW % per 1pp gap change)" }) + '</summary><div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "기간", en: "Horizon" }) + '</th><th class="n">' + t({ ko: "기울기", en: "Slope" }) + '</th><th class="n">R²</th><th class="n">' + t({ ko: "표본", en: "Sample" }) + "</th></tr></thead><tbody>" + fits + "</tbody></table></div>" +
+      '<p class="note">' + t({ ko: "R²는 원/달러 움직임 중 금리차로 설명되는 비율입니다. 몇 %에 그쳐, 금리차만으로 환율을 예측하기는 어렵습니다.", en: "R² is the share of USD/KRW moves explained by the gap. At a few percent, the gap alone can't forecast the exchange rate." }) + "</p></details></section>";
+  }
+  function bokReactHtml(rr) {
+    if (!rr || !rr.items) return "";
+    var f = function (v, u) { return v == null ? "–" : num(v, u === "bp" ? 1 : 2, true) + u; };
+    var rows = ["krw", "k3", "k10"].map(function (k) {
+      var x = rr.items[k];
+      if (!x) return "";
+      var c = function (s) { return s ? '<td class="n">' + f(s.d1, x.unit) + '</td><td class="n">' + f(s.d5, x.unit) + ' <span class="lab">(' + s.n + ")</span></td>" : '<td class="n">–</td><td class="n">–</td>'; };
+      return "<tr><td>" + t(rr.names[k]) + "</td>" + c(x.hike) + c(x.cut) + "</tr>";
+    }).join("");
+    return '<section class="card"><h2>' + t({ ko: "한국은행 결정일, 원화와 국고채는 어떻게 움직였나", en: "How the won and KTBs moved on Bank of Korea decision days" }) + '</h2><p class="sub">' + t(rr.note) + "</p>" +
+      '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">' + t({ ko: "인상 당일", en: "Hike: day" }) + '</th><th class="n">' + t({ ko: "인상 5일 뒤", en: "Hike: +5d" }) + '</th><th class="n">' + t({ ko: "인하 당일", en: "Cut: day" }) + '</th><th class="n">' + t({ ko: "인하 5일 뒤", en: "Cut: +5d" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      '<p class="note">' + t({ ko: "괄호 = 사례 수. " + (rr.since || "").slice(0, 4) + "년 이후 기준금리 변경 " + rr.n_events + "번. 평균값이며 결정이 예상과 같았는지에 따라 크게 다릅니다. 출처: 한국은행 ECOS 일별 자료",
+        en: "Brackets = cases. " + rr.n_events + " rate changes since " + (rr.since || "").slice(0, 4) + ". Averages; moves depend on whether the decision was expected. Source: Bank of Korea ECOS daily data" }) + "</p></section>";
+  }
+
   function cardView() {  // 첫 화면 카드의 전체 내용
     var f = CARD_FULL[view.card];
     return (f ? f() : "") || '<section class="card"><p class="sub">' + t({ ko: "보여 줄 내용이 없습니다.", en: "Nothing to show." }) + "</p></section>";
   }
   function allView() {
     var c = homeCfg();
-    return c.order.filter(function (k) { return c.hidden.indexOf(k) < 0; }).map(function (k) { return MINI[k] ? MINI[k]() : homeCard(k)[2](); }).join("") +
+    var q = data.quality, qn = q && q.issues ? q.issues.length : 0;
+    return (qn ? '<p class="note qnote"><button type="button" class="linkbtn" data-tab="method">' + t({ ko: "데이터 점검: 자료 " + qn + "개 갱신 지연·이상값 확인 중 ›", en: "Data checks: " + qn + " series delayed or under review ›" }) + "</button></p>" : "") +
+      c.order.filter(function (k) { return c.hidden.indexOf(k) < 0; }).map(function (k) { return MINI[k] ? MINI[k]() : homeCard(k)[2](); }).join("") +
       "<footer><p>" + t(UI.disc1) + "</p></footer>";
   }
 
@@ -1310,7 +1931,7 @@
           ((pro && pro.au) || !pro ? item("assets", UI.tabAssets, "", true, { ko: "금·유가·S&P 500", en: "Gold, oil, S&P 500" }) : "") +
           ((pro && pro.kw) || !pro ? item("fxpro", UI.tabFx, "", true, { ko: "20개 통화 · 기준 통화 고르기", en: "20 currencies, pick any base" }) : "") : ""]
       ].filter(function (g) { return g[1]; });
-      var curName = view.tab === "all" ? UI.tabAll : view.tab === "countries" ? { ko: "나라별 금리", en: "Countries" } : view.tab === "proall" ? { ko: "PRO", en: "PRO" } : view.tab === "admin" ? { ko: "관리자", en: "Admin" } : view.tab === "sethome" ? { ko: "첫 화면 편집", en: "Edit home screen" } : view.tab === "account" ? { ko: "계정", en: "Account" } : view.tab === "card" ? ((HOME_CARDS.filter(function (x) { return x[0] === view.card; })[0] || [0, { ko: "전체", en: "Home" }])[1]) : view.tab === "setalert" ? { ko: "알림", en: "Notifications" } : view.tab === "overview" ? UI.tabOverview : view.tab === "calc" ? { ko: "내 돈 계산기", en: "Calculator" } :
+      var curName = view.tab === "all" ? UI.tabAll : view.tab === "countries" ? { ko: "나라별 금리", en: "Countries" } : view.tab === "proall" ? { ko: "PRO", en: "PRO" } : view.tab === "admin" ? { ko: "관리자", en: "Admin" } : view.tab === "sethome" ? { ko: "첫 화면 편집", en: "Edit home screen" } : view.tab === "account" ? { ko: "계정", en: "Account" } : view.tab === "card" ? ((HOME_CARDS.filter(function (x) { return x[0] === view.card; })[0] || [0, { ko: "전체", en: "Home" }])[1]) : view.tab === "setalert" ? { ko: "알림", en: "Notifications" } : view.tab === "method" ? { ko: "방법론", en: "Methodology" } : view.tab === "overview" ? UI.tabOverview : view.tab === "calc" ? { ko: "내 돈 계산기", en: "Calculator" } :
         view.tab === "pro" ? UI.tabPro : view.tab === "assets" ? UI.tabAssets : view.tab === "fxpro" ? UI.tabFx :
         ((cl.filter(function (x) { return x.tab === view.tab; })[0] || {}).name || UI.tabOverview);
       var proTab = ["proall", "pro", "assets", "fxpro"].indexOf(view.tab) >= 0;  // PRO 메뉴 버튼을 보여 줄 화면
@@ -1338,7 +1959,8 @@
         '<div class="mn-group"><div class="mn-h">' + t({ ko: "설정", en: "Settings" }) + "</div>" +
           item("sethome", { ko: "첫 화면 편집", en: "Edit home screen" }, "", false, { ko: "'전체' 화면에 보일 카드와 순서", en: "Which cards show on Home, and their order" }) +
           (auth.session ? item("account", { ko: "계정", en: "Account" }, "", false, { ko: "로그인 정보 · 회원 탈퇴", en: "Sign-in details, delete account" }) : "") +
-          (alertsAvail() ? item("setalert", { ko: "알림", en: "Notifications" }, "", false, { ko: "휴대폰 알림·받을 항목·주간 이메일", en: "Phone alerts, what to receive, weekly email" }) : "") + 
+          (alertsAvail() ? item("setalert", { ko: "알림", en: "Notifications" }, "", false, { ko: "휴대폰 알림·받을 항목·주간 이메일", en: "Phone alerts, what to receive, weekly email" }) : "") +
+          item("method", { ko: "방법론 · 모델 변경 기록", en: "Methodology · model changes" }, "", false, { ko: "계산 방법, 검증, 데이터 출처, 바뀐 날", en: "How it's computed, tested, sourced and changed" }) + 
           '<button type="button" class="mn-item mn-langtoggle" data-langtoggle aria-expanded="false" aria-controls="mn-langlist">' +
           '<span class="mn-l"><span class="mn-nm">Languages · ' + t({ ko: "언어", en: "Language", zh: "语言", ja: "言語", es: "Idioma", fr: "Langue", de: "Sprache", nl: "Taal" }) + "</span></span>" +
           '<span class="mn-r"><b class="mn-curlang">' + LANGS.map(function (l) { return '<span class="' + l + '">' + LANG_NAME[l] + "</span>"; }).join("") + '</b><span class="mn-chev mn-caret" aria-hidden="true">›</span></span></button>' +
@@ -1546,6 +2168,8 @@
       '<p class="note">' + howScoredTxt(p) + "<br>" + honestNote(p) + "</p>" + oursAbout(p) + "</section>" +
       '<section class="card"><h2>' + t(UI.folders) + '</h2><div class="folders">' + cards + "</div></section>" +
       (curRegion() === "us" ? analogHtml(pro.analogs) : "") +
+      (curRegion() === "kr" ? krwEvidenceHtml(pro.krw_scenario) + bokReactHtml(pro.bok_reactions) : "") +
+      (curRegion() === "us" ? scenarioHtml(pro.scenario) + termPremiumHtml(pro.term_premium) + liquidityHtml(pro.liquidity) + rateReactHtml(pro.rate_reactions) + validationHtml(pro.validation) : "") +
       (isKr ? "" : commSection(p.comm)) +
       (curRegion() === "us" ? memberHtml(pro.members) : "") +
       "<footer><p>" + proDisc() + "</p><p>" + t(UI.disc1) + "</p></footer>";
@@ -1561,7 +2185,7 @@
     var head = '<li class="comm-head"><span></span><div class="scale-lab"><span>' + t({ ko: "인하 쪽 (비둘기)", en: "Toward cuts (dove)" }) + "</span><span>" + t({ ko: "인상 쪽 (매파)", en: "Toward hikes (hawk)" }) + "</span></div></li>";
     var rows = ms.map(function (m) {
       var tn = (m.tone >= 0 ? "+" : "") + m.tone.toFixed(2), L = lab(m.tone);
-      var last = m.last ? '<a href="' + esc(m.last.url) + '" target="_blank" rel="noopener">' + esc(m.last.title) + "</a>" : "";
+      var last = m.last ? '<a href="' + esc(safeUrl(m.last.url)) + '" target="_blank" rel="noopener">' + esc(m.last.title) + "</a>" : "";
       return '<li><div class="c-meta"><span class="c-kind">' + t(m.role) + "</span>" + esc(m.name) + " · " + t({ ko: "연설 " + m.n + "건", en: m.n + (m.n === 1 ? " speech" : " speeches") }) + "</div>" +
         '<div class="c-title">' + (m.last ? '<small class="m-last">' + t({ ko: "최근 ", en: "Latest " }) + esc(m.last.date) + "</small> " : "") + last + "</div>" +
         '<div class="c-tone">' + track(m.tone * 3, "톤 " + tn + " · " + L.ko, "Tone " + tn + " · " + L.en, true) + '<span class="lab">' + t(L) + "</span></div></li>";
@@ -1669,6 +2293,62 @@
         [{ ko: "환율 6개월 전망", en: "Currencies: six-month outlook" }, { ko: "'상승'은 각 통화쌍 숫자가 오른다는 뜻입니다 (예: 원/달러 상승 = 원화 약세).", en: "'Rise' means the quoted number goes up (e.g. USD/KRW up = weaker won)." }],
         [{ ko: "일치율", en: "Hit rate" }, { ko: "각 줄의 일치율은 최근 10년 기준입니다. 줄을 누르면 공식별 성적과 자세한 전망이 나옵니다.", en: "Each row's hit rate covers the last 10 years. Tap a row for each formula's record and the full outlook." }]]) + "</section>" +
       "<footer><p>" + proDisc() + "</p><p>" + t(UI.disc1) + "</p></footer>";
+  }
+
+  // ---------- 모델 검증 (fed_model/view_model.py validation · supabase/forecast.sql 예측 기록) ----------
+  var flog = { rows: null, busy: false };
+  function flogLoad() {
+    flog.busy = true;
+    freshToken().then(function (tok) {
+      if (!tok) throw new Error("signed out");
+      return sbFetch("/rest/v1/forecast_log?select=day,payload,hash&order=id.desc&limit=10", { token: tok });
+    }).then(function (r) { return r.ok ? r.json() : false; })
+      .then(function (rows) { flog.rows = rows; flog.busy = false; render(); }, function () { flog.rows = false; flog.busy = false; render(); });
+  }
+  function validationHtml(v) {
+    if (!v || !v.holdout) return "";
+    if (flog.rows == null && !flog.busy && serverOn()) setTimeout(flogLoad, 0);
+    var h = v.holdout, f2 = function (x) { return x == null ? "–" : x.toFixed(3); };
+    var row = function (name, x, bold) {
+      return "<tr><td>" + (bold ? "<b>" + t(name) + "</b>" : t(name)) + '</td><td class="n">' + f2(x.brier) + '</td><td class="n">' + f2(x.logloss) + '</td><td class="n">' + pct(x.accuracy) + '</td><td class="n">' + pct(x.hike_hit) + "</td></tr>";
+    };
+    var cmp = '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">Brier ↓</th><th class="n">' + t({ ko: "로그손실 ↓", en: "Log loss ↓" }) + '</th><th class="n">' + t({ ko: "방향 일치", en: "Direction match" }) + '</th><th class="n">' + t({ ko: "인상 미리 맞힘", en: "Hikes called" }) + "</th></tr></thead><tbody>" +
+      row({ ko: "우리 모델", en: "Our model" }, h.model, true) + row({ ko: "시장금리만", en: "Market rates only" }, h.market) + row({ ko: "과거 평균 빈도", en: "Historical frequency" }, h.clim) + "</tbody></table></div>";
+    var cal = (v.calib || []).map(function (c) {
+      var w1 = Math.round((c.pred || 0) * 100), w2 = Math.round((c.obs || 0) * 100);
+      return "<tr><td>" + Math.round(c.lo * 100) + "–" + Math.round(c.hi * 100) + '%</td><td class="n">' + w1 + '%</td><td class="n"><b>' + w2 + "%</b></td>" +
+        '<td><span class="cal-bar"><i class="cal-p" style="width:' + w1 + '%"></i><i class="cal-o" style="width:' + w2 + '%"></i></span></td><td class="n lab">' + c.n + "</td></tr>";
+    }).join("");
+    var calT = cal ? '<h3 class="ad-h3">' + t({ ko: "확률 보정: '이만큼'이라고 했을 때 실제로 일어난 비율", en: "Calibration: how often things happened when we said they would" }) + "</h3>" +
+      '<div class="tbl"><table class="cmp cal"><thead><tr><th>' + t({ ko: "모델이 말한 확률", en: "Stated probability" }) + '</th><th class="n">' + t({ ko: "평균", en: "Avg" }) + '</th><th class="n">' + t({ ko: "실제", en: "Actual" }) + "</th><th></th><th class=\"n\">" + t({ ko: "건수", en: "Count" }) + "</th></tr></thead><tbody>" + cal + "</tbody></table></div>" + csvBtn("calib") +
+      '<p class="note">' + t({ ko: "두 막대(연한 = 모델이 말한 확률, 진한 = 실제로 일어난 비율)가 비슷할수록 확률을 믿을 만합니다.", en: "The closer the two bars (light = stated, dark = actual), the more trustworthy the probabilities." }) + "</p>" : "";
+    var fl = "";
+    if (flog.rows === false) fl = '<p class="note">' + t({ ko: "예측 기록은 Supabase에서 supabase/forecast.sql 을 실행하면 쌓이기 시작합니다.", en: "The forecast log starts once supabase/forecast.sql has been run in Supabase." }) + "</p>";
+    else if (flog.rows && flog.rows.length) {
+      var SG = { "1": { ko: "인상", en: "Hike" }, "0": { ko: "동결", en: "Hold" }, "-1": { ko: "인하", en: "Cut" } };
+      fl = '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "날짜", en: "Date" }) + "</th><th>" + t({ ko: "미국 전망", en: "US call" }) + "</th><th>" + t({ ko: "모델 버전", en: "Model" }) + "</th><th>" + t({ ko: "지문", en: "Hash" }) + "</th></tr></thead><tbody>" +
+        flog.rows.map(function (x) {
+          var p = x.payload || {}, c = p.calls && p.calls.us, pr = p.us_p && c != null ? p.us_p[c + 1] : null;
+          return "<tr><td>" + esc(x.day) + "</td><td>" + (c != null ? t(SG[String(c)]) + (pr != null ? " " + pct(pr) : "") : "–") + '</td><td class="lab">' + esc(p.model_version || "–") + '</td><td class="lab"><code>' + esc((x.hash || "").slice(0, 10)) + "</code></td></tr>";
+        }).join("") + "</tbody></table></div>";
+    }
+    return '<section class="card"><h2>' + t({ ko: "모델 검증", en: "Model validation" }) + '</h2><p class="sub">' + t(v.target) + "</p>" +
+      '<div class="now-row">' + statBox({ ko: "기준 대비 개선 (Brier)", en: "Skill vs. baseline (Brier)" }, v.skill != null ? (v.skill >= 0 ? "+" : "") + Math.round(v.skill * 100) + "%" : "–",
+        t({ ko: "과거 평균 빈도 대비", en: "vs. historical frequency" })) +
+      statBox({ ko: "검증 표본", en: "Test sample" }, String(h.model.n || "–"), t({ ko: v.holdout_from.slice(0, 4) + "년~ 매달", en: "monthly since " + v.holdout_from.slice(0, 4) })) +
+      statBox({ ko: "모델 버전", en: "Model version" }, v.model_version || "–", "") + "</div>" +
+      '<h3 class="ad-h3">' + t({ ko: "기준 모델과 비교 (" + v.holdout_from.slice(0, 4) + "년 이후 검증 구간)", en: "Against baselines (test period since " + v.holdout_from.slice(0, 4) + ")" }) + "</h3>" + cmp +
+      (v.vintage ? '<h3 class="ad-h3">' + t({ ko: "발표 당시 값으로 다시 채점 (빈티지)", en: "Re-scored with first-release (vintage) data" }) + "</h3>" +
+        '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">Brier ↓</th><th class="n">' + t({ ko: "로그손실 ↓", en: "Log loss ↓" }) + '</th><th class="n">' + t({ ko: "방향 일치", en: "Direction match" }) + '</th><th class="n">' + t({ ko: "인상 미리 맞힘", en: "Hikes called" }) + "</th></tr></thead><tbody>" +
+        row({ ko: "발표 당시 값", en: "Values known at the time" }, v.vintage.realtime, true) + row({ ko: "최종 수정치", en: "Revised values" }, v.vintage.revised) + "</tbody></table></div>" +
+        '<p class="note">' + t({ ko: "각 달 말에 실제로 발표돼 있던 근원 PCE·실업률·자연실업률·금융여건 값만으로 다시 계산했습니다 (연준 ALFRED). 빈티지 기록이 있는 달 비율 " + pct(v.vintage.share) + ", 나머지는 최종치.",
+          en: "Recomputed using only the core PCE, unemployment, natural-rate and financial-conditions values published by each month-end (Fed ALFRED). Months with vintage records: " + pct(v.vintage.share) + "; the rest use revised data." }) + "</p>" : "") +
+      '<p class="note">' + t({ ko: "Brier·로그손실은 낮을수록 좋습니다. '과거 평균 빈도'는 늘 과거 비율대로만 말하는 가장 단순한 예측입니다.", en: "Lower Brier and log loss are better. 'Historical frequency' always predicts past base rates." }) + "</p>" +
+      calT +
+      '<h3 class="ad-h3">' + t({ ko: "고칠 수 없는 예측 기록 (최근 10번)", en: "Tamper-evident forecast log (last 10)" }) + "</h3>" +
+      '<p class="note">' + t({ ko: "매일 낸 전망을 서버에 쌓고, 줄마다 앞 줄과 이어진 지문을 붙입니다. 나중에 결과를 보고 고칠 수 없습니다.", en: "Each day's call is stored with a fingerprint chained to the previous entry, so it can't be edited after the fact." }) + "</p>" + fl +
+      '<details class="more"><summary>' + t({ ko: "검증 방법과 한계", en: "Method and limits" }) + "</summary><p class=\"note\">" + t(v.method) + "</p>" +
+      (v.limits || []).map(function (x) { return '<p class="note">' + t(x) + "</p>"; }).join("") + "</details></section>";
   }
 
   function analogHtml(a) {
@@ -2591,7 +3271,7 @@
     var fc = p.forecasts.map(function (f) {
       return f.points.map(function (pt, i) {
         return "<tr>" + (i === 0 ? '<td rowspan="' + f.points.length + '"><b>' + t(f.who) + "</b><br><small>" + t(f.what) + "</small><br>" +
-          '<a href="' + esc(f.url) + '" target="_blank" rel="noopener"><small>' + t({ ko: "출처", en: "Source" }) + " · " + esc(f.date) + "</small></a>" +
+          '<a href="' + esc(safeUrl(f.url)) + '" target="_blank" rel="noopener"><small>' + t({ ko: "출처", en: "Source" }) + " · " + esc(f.date) + "</small></a>" +
           (f.auto ? ' <span class="tagauto">' + t({ ko: "자동 갱신", en: "auto" }) + "</span>" : "") + "</td>" : "") +
           "<td>" + t(pt.label) + '</td><td class="n">' + num(pt.v, me.digits) + '</td><td class="n ' + (pt.chg >= 0 ? "up" : "down") + '">' + pctTxt(pt.chg) + "</td></tr>";
       }).join("");
@@ -2658,7 +3338,7 @@
       (p.remarks && p.remarks.length ? '<section class="card"><h2>' + t({ ko: "전문가·당국 발언", en: "Expert and official remarks" }) + '</h2><ul class="remarks">' +
         p.remarks.map(function (r) {
           return '<li><div class="rm-top"><b>' + t(r.who) + '</b><span class="rm-date">' + esc(r.date) + "</span></div><p>" + t(r.text) + "</p>" +
-            '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + t({ ko: "출처: ", en: "Source: " }) + esc(r.src) + "</a></li>";
+            '<a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener">' + t({ ko: "출처: ", en: "Source: " }) + esc(r.src) + "</a></li>";
         }).join("") + "</ul>" +
         '<p class="note">' + t({ ko: "원문 기사에서 날짜와 내용을 확인해 짧게 요약했습니다. 새 발언이 나오면 갱신합니다.", en: "Summarized from the original articles with dates checked. Updated as new remarks come out." }) + "</p></section>" : "") +
       '<section class="card"><h2>' + t({ ko: "통계", en: "Statistics" }) + '</h2><div class="stgrid"><div class="tbl"><table class="kv"><thead><tr><th>' + t({ ko: "기간 수익률 (월평균 기준)", en: "Returns (monthly avg)" }) + '</th><th class="n"></th></tr></thead><tbody>' + stRows + "</tbody></table></div>" +
@@ -2793,7 +3473,7 @@
         : { ko: "MAS 결정 표를 자동으로 읽지 못해 저장된 기록(" + g.decisions[0].date + "까지)을 보여 줍니다. ", en: "Couldn't read MAS's decision table, so this shows the stored record (through " + g.decisions[0].date + "). " }) +
       t({ ko: "출처: MAS 과거 통화정책 결정 표. 조이기 = 절상 속도 높임·밴드 중심 위로, 풀기 = 절상 속도 낮춤·0%·중심 아래로·밴드 넓힘.",
         en: "Source: MAS past monetary policy decisions. Tighten = faster appreciation or band re-centred up; ease = slower or 0% appreciation, re-centred down, or a wider band." }) +
-      ' <a href="' + esc(g.decisions_url) + '" target="_blank" rel="noopener">mas.gov.sg</a></p></section>' +
+      ' <a href="' + esc(safeUrl(g.decisions_url)) + '" target="_blank" rel="noopener">mas.gov.sg</a></p></section>' +
       '<section class="card"><h2>' + t(UI.keyInds) + '</h2><p class="sub">' +
       t({ ko: "MAS 결정에 직접적인 지표입니다. 한 달 전과 비교했습니다. 카드를 누르면 최근 12개월 그래프가 열립니다.",
           en: "Indicators that matter most for MAS, versus a month earlier. Tap a card for its 12-month chart." }) + '</p><div class="tiles">' + tileGrid(g.tiles, "sg") + "</div></section>" +
@@ -3053,6 +3733,8 @@
       body = homeEditView();
     } else if (view.tab === "setalert") {
       body = notifView();
+    } else if (view.tab === "method") {
+      body = methodView();
     } else if (view.tab === "admin") {
       body = adminView();
     } else if (view.tab === "calc" && data.fx) {
@@ -3329,7 +4011,7 @@
       var w = o.warnings || [];
       return '<li class="op-row op-' + esc(o.status) + '"><div class="op-top"><span class="op-st">' + t(ST[o.status] || { ko: o.status, en: o.status }) + "</span>" +
         "<b>" + t(JOB[o.job] || { ko: o.job, en: o.job }) + '</b><span class="lab">' + when(o.created_at) + "</span>" +
-        (o.run_url ? '<a class="lab" href="' + esc(o.run_url) + '" target="_blank" rel="noopener">' + t({ ko: "실행 기록", en: "Run" }) + " ›</a>" : "") + "</div>" +
+        (o.run_url ? '<a class="lab" href="' + esc(safeUrl(o.run_url)) + '" target="_blank" rel="noopener">' + t({ ko: "실행 기록", en: "Run" }) + " ›</a>" : "") + "</div>" +
         (w.length ? '<details class="op-w"><summary>' + t({ ko: "경고 " + w.length + "줄", en: w.length + " warnings" }) + '</summary><ul lang="en">' +
           w.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>" : "") + "</li>";
     }).join("");
@@ -3619,7 +4301,7 @@
     var ab0 = e.target.closest("[data-auth]");
     if (ab0) {
       var act = ab0.dataset.auth;
-      if (act === "logout") { document.documentElement.classList.remove("mn-open"); menuOpen = null; saveSession(null); pro = null; auth.member = null; auth.admin = false; auth.adminOk = false; mfa.factors = null; mfa.enroll = null; mfa.msg = null; admin.rows = null; admin.audit = null; mail.on = null; mail.msg = null; alerts.rows = null; if (view.tab === "admin") view.tab = "all"; auth.nodata = false; auth.step = "signin"; render(); }
+      if (act === "logout") { document.documentElement.classList.remove("mn-open"); menuOpen = null; saveSession(null); pro = null; flog.rows = null; auth.member = null; auth.admin = false; auth.adminOk = false; mfa.factors = null; mfa.enroll = null; mfa.msg = null; admin.rows = null; admin.audit = null; mail.on = null; mail.msg = null; alerts.rows = null; if (view.tab === "admin") view.tab = "all"; auth.nodata = false; auth.step = "signin"; render(); }
       else if (act === "tosignup") { auth.step = "signup"; auth.msg = null; render(); }
       else if (act === "toforgot") { auth.step = "forgot"; auth.msg = null; auth.msgOk = false; render(); scrollTo(0, 0); }
       else if (act === "tosignin") { auth.step = "signin"; auth.msg = null; auth.msgOk = false; render(); }

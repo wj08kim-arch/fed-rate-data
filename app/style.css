@@ -881,3 +881,60 @@ header .hdr-right { flex: none; margin-left: auto; }
 /* 관리자 2단계 인증 */
 .mfa-qr { display: block; width: 180px; height: 180px; max-width: 100%; margin: 10px 0; background: #fff; padding: 8px; border-radius: 10px; }
 .mfa-key { word-break: break-all; font-size: 13px; }
+/* 모델 검증: 확률 보정 막대 (연한 = 모델이 말한 확률, 진한 = 실제) */
+.cal-bar { position: relative; display: block; width: 100%; min-width: 80px; height: 14px; }
+.cal-bar i { position: absolute; left: 0; height: 6px; border-radius: 3px; }
+.cal-p { top: 0; background: var(--base); }
+.cal-o { bottom: 0; background: var(--hold); }
+/* 투자자 화면 (수익률 곡선·침체 확률·국채 입찰·시나리오·유동성) */
+.sv { margin: 10px 0 6px; overflow-x: auto; }
+.sv svg { display: block; width: 100%; min-width: 300px; height: auto; }
+.sv .g { stroke: var(--line); stroke-width: 1; }
+.sv .ax { fill: var(--muted); font-size: 11px; }
+.sv-zero { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
+.sv-shade { fill: var(--line); opacity: .7; }
+.sv-line { fill: none; stroke: var(--ln-a); stroke-width: 2; stroke-linejoin: round; }
+.sv-line.b { stroke: var(--ln-b); stroke-dasharray: 5 4; }
+.sv-dot { fill: var(--ln-a); stroke: var(--card); stroke-width: 2; }
+.cv-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+.cv-line.a { stroke: var(--ln-a); }
+.cv-line.b { stroke: var(--ln-b); stroke-dasharray: 5 4; }
+.cv-line.c { stroke: var(--base); stroke-dasharray: 2 4; }
+.cv-dot { fill: var(--ln-a); stroke: var(--card); stroke-width: 2; }
+.cv-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 13px; }
+.cv-k { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid var(--ln-a); vertical-align: middle; margin-right: 6px; }
+.cv-k.b { border-top: 2.5px dashed var(--ln-b); }
+.cv-k.c { border-top: 2.5px dotted var(--base); }
+.lv { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); color: var(--ink-2); }
+.lv.lv1 { border-color: color-mix(in srgb, var(--ln-b) 60%, var(--line)); color: var(--ink); background: color-mix(in srgb, var(--ln-b) 14%, transparent); }
+.lv.lv2 { border-color: color-mix(in srgb, var(--danger) 60%, var(--line)); color: var(--ink); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.mini-rows.rc li { grid-template-columns: auto 1fr; }
+.rc-stats .stat-v { font-size: 18px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rc-stats .note { margin: 6px 0 0; }
+td.weak { color: var(--danger); font-weight: 600; }
+.sc-pre { margin: 10px 0 4px; }
+.sc-ins { display: grid; gap: 12px; margin: 12px 0; }
+.sc-in { display: grid; gap: 4px; font-size: 14px; }
+.sc-in input { width: 100%; accent-color: var(--ln-a); }
+.sc-out { display: grid; gap: 8px; margin-top: 6px; }
+.sc-row { display: grid; grid-template-columns: 3.5em 1fr 3.2em 3.4em; gap: 8px; align-items: center; }
+.sc-bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.sc-bar i { display: block; height: 100%; border-radius: 6px; transition: width .2s; }
+.sc-bar .sc-0 { background: var(--cut); } .sc-bar .sc-1 { background: var(--base); } .sc-bar .sc-2 { background: var(--hike, var(--danger)); }
+.sc-v { text-align: right; font-variant-numeric: tabular-nums; }
+.sc-d { text-align: right; font-variant-numeric: tabular-nums; }
+/* 금리 경로 비교 · 방법론 */
+.pt-sep { fill: var(--ln-b); stroke: var(--card); stroke-width: 2; }
+.pt-rng { stroke: var(--ln-b); stroke-width: 3; opacity: .35; stroke-linecap: round; }
+.pt-lr { stroke: var(--base); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.pt-k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ln-b); vertical-align: middle; margin-right: 6px; }
+.mlog { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mlog li { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.55; }
+.mlog b { font-variant-numeric: tabular-nums; }
+/* 나라별 실질금리 막대 (0 기준 가운데) */
+.rr-bar { min-width: 90px; }
+.rr-z { position: relative; display: block; height: 10px; background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat; }
+.rr-z i { position: absolute; top: 1px; height: 8px; border-radius: 4px; }
+.rr-z i.pos { background: var(--ln-a); }
+.rr-z i.neg { background: var(--ln-b); }
+.csv-btn { display: inline-block; margin: 2px 12px 6px 0; font-size: 13px; }
