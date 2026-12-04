@@ -1075,10 +1075,21 @@
   var CARD_FULL = { fomc: function () { return fomcDiffSection(); }, flash: function () { return flashSection(); }, weekly: function () { return weeklySection(); }, record: function () { return recordSection(); },
                     releases: function () { return releaseSection(); }, fx: function () { return fxSection(); } };
   // ---------- 투자자 화면 (fed_model/investor.py): 수익률 곡선 · 경기침체 확률 · 국채 입찰 (무료) / 시나리오 · 유동성 · 금리 반응 (PRO) ----------
+  // 선 그래프 공통 읽기 층 (dataviz: 선 차트는 기본으로 십자선 + 툴팁). spec = { xs:[x], lab:[날짜], s:[{n:{ko,en}, c:"a"|"b", v:[값], y:[y]}], u:단위, d:소수 }
+  function svHover(spec, T, Bot) {
+    return '<g class="sv-hov" aria-hidden="true"><line class="sv-xh" x1="0" x2="0" y1="' + T + '" y2="' + Bot + '"/>' +
+      spec.s.map(function (s) { return '<circle class="sv-hd ' + s.c + '" r="4.5" cx="0" cy="0"/>'; }).join("") + "</g>";
+  }
+  function svAttr(spec) {
+    spec.xs = spec.xs.map(function (v) { return Math.round(v * 10) / 10; });
+    spec.s.forEach(function (s) { s.y = s.y.map(function (v) { return v == null ? null : Math.round(v * 10) / 10; }); });
+    return ' data-sv="' + esc(JSON.stringify(spec)) + '" tabindex="0"';
+  }
+  function svDate(s) { s = String(s); return s.length >= 10 ? s.slice(0, 4) + "." + s.slice(5, 7) + "." + s.slice(8, 10) : s.length === 7 ? s.slice(0, 4) + "." + s.slice(5, 7) : s; }
   // 간단한 선 그래프 (긴 기간용, 연도 눈금 + 회색 음영 구간)
   function seriesSvg(pts, o) {
     o = o || {};
-    var W = 640, H = o.H || 220, L = 44, R = 12, T = 12, B = 26;
+    var W = 640, H = o.H || 220, L = 44, R = 48, T = 12, B = 26;
     pts = pts.filter(function (p) { return p[1] != null; });
     if (pts.length < 2) return "";
     var vals = pts.map(function (p) { return p[1]; });
@@ -1107,13 +1118,28 @@
       if (i != null) xt += '<text class="ax" x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + y + "</text>";
     }
     var line = pts.map(function (p, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join("");
-    var lines2 = (o.extra || []).map(function (e) {
-      var d = e.pts.map(function (p, i) { return p[1] == null ? "" : (i && e.pts[i - 1][1] != null ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join("");
+    var extra = (o.extra || []).map(function (e) {  // 보조 선은 같은 날짜 순서로 맞춘다
+      var m = {};
+      e.pts.forEach(function (p) { m[p[0]] = p[1]; });
+      return pts.map(function (p) { return [p[0], m[p[0]] != null ? m[p[0]] : null]; });
+    });
+    var lines2 = extra.map(function (ep) {
+      var d = ep.map(function (p, i) { return p[1] == null ? "" : (i && ep[i - 1][1] != null ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join("");
       return '<path class="sv-line b" d="' + d + '"/>';
     }).join("");
-    var lp = pts[n - 1];
-    return '<div class="sv"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.label || "") + '">' + shade + grid + yt + xt +
-      '<path class="sv-line" d="' + line + '"/>' + lines2 + '<circle class="sv-dot" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(lp[1]).toFixed(1) + '" r="3.5"/></svg></div>';
+    var lp = pts[n - 1], vd = o.dec != null ? o.dec : 2, u = o.unit || "";
+    var names = o.names || [{ ko: o.label || "", en: o.label || "" }];
+    var spec = { xs: pts.map(function (p, i) { return X(i); }), lab: pts.map(function (p) { return svDate(p[0]); }), u: u, d: vd,
+                 s: [{ n: names[0], c: "a", v: vals, y: vals.map(Y) }].concat(extra.map(function (ep, j) {
+                   return { n: names[j + 1] || names[0], c: "b", v: ep.map(function (p) { return p[1]; }), y: ep.map(function (p) { return p[1] == null ? null : Y(p[1]); }) };
+                 })) };
+    // 끝 값은 선 오른쪽에 (보조 선 끝 값은 툴팁으로)
+    var endLab = '<text class="sv-end" x="' + (X(n - 1) + 8).toFixed(1) + '" y="' + (Y(lp[1]) + 4).toFixed(1) + '">' + num(lp[1], vd) + (typeof u === "object" ? "" : esc(u)) + "</text>";
+    var legend = extra.length ? '<div class="legend cv-legend"><span><i class="cv-k"></i>' + t(names[0]) + "</span>" +
+      extra.map(function (e, j) { return '<span><i class="cv-k b"></i>' + t(names[j + 1] || names[0]) + "</span>"; }).join("") + "</div>" : "";
+    return legend + '<div class="sv"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.label || "") + '"' + svAttr(spec) + ">" + shade + grid + yt + xt +
+      '<path class="sv-line" d="' + line + '"/>' + lines2 + '<circle class="sv-dot" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(lp[1]).toFixed(1) + '" r="4"/>' + endLab +
+      svHover(spec, T, H - B) + "</svg></div>";
   }
   // 수익률 곡선 그래프: 만기(가로) × 금리(세로), 지금·1개월 전·1년 전
   function curveSvg(c) {
@@ -1131,10 +1157,13 @@
     var cls = ["a", "b", "c"];
     var lines = c.snaps.map(function (s, j) {
       var d = s.y.map(function (v, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); }).join("");
-      return '<path class="cv-line ' + cls[j] + '" d="' + d + '"/>' + (j === 0 ? s.y.map(function (v, i) { return '<circle class="cv-dot" cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="3.5"/>'; }).join("") : "");
+      return '<path class="cv-line ' + cls[j] + '" d="' + d + '"/>' + (j === 0 ? s.y.map(function (v, i) { return '<circle class="cv-dot" cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="4"/>'; }).join("") : "");
     }).reverse().join("");
     var legend = c.snaps.map(function (s, j) { return '<span><i class="cv-k ' + cls[j] + '"></i>' + t(s.label) + ' <span class="lab">' + mdS(s.date) + "</span></span>"; }).join("");
-    return '<div class="legend cv-legend">' + legend + '</div><div class="sv"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Yield curve">' + grid + yt + xt + lines + "</svg></div>";
+    var spec = { xs: c.years.map(function (y, i) { return X(i); }), lab: c.tenors.map(function (tn) { return tt(tn); }), u: "%", d: 2,
+                 s: c.snaps.map(function (s, j) { return { n: s.label, c: cls[j], v: s.y, y: s.y.map(function (v) { return v == null ? null : Y(v); }) }; }) };
+    return '<div class="legend cv-legend">' + legend + '</div><div class="sv"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Yield curve"' + svAttr(spec) + ">" + grid + yt + xt + lines +
+      svHover(spec, T, H - B) + "</svg></div>";
   }
   function curveState(c) {
     var s = c.spread_now.t10y3m;
@@ -1171,7 +1200,7 @@
       curveSvg(c) +
       '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "만기", en: "Maturity" }) + "</th>" + c.snaps.map(function (s) { return '<th class="n">' + t(s.label) + "</th>"; }).join("") + '<th class="n">' + t({ ko: "1년 변화", en: "1-yr chg" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
       '<h3 class="ad-h3">' + t({ ko: "10년 − 3개월 금리차 (1982년~, 회색 = 경기침체)", en: "10y − 3m spread (since 1982, grey = recessions)" }) + "</h3>" +
-      seriesSvg(c.hist.map(function (h) { return [h[0], h[1]]; }), { zero: true, shade: c.nber, label: "10y-3m spread" }) + csvBtn("curve") + csvBtn("curve_now") +
+      seriesSvg(c.hist.map(function (h) { return [h[0], h[1]]; }), { zero: true, shade: c.nber, label: "10y-3m spread", unit: "%p", dec: 2, names: [{ ko: "10년 − 3개월", en: "10y − 3m" }] }) + csvBtn("curve") + csvBtn("curve_now") +
       '<h3 class="ad-h3">' + t({ ko: "3개월 넘게 이어진 역전과 그 뒤", en: "Inversions lasting 3+ months, and what followed" }) + "</h3>" +
       '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "역전 기간", en: "Inverted" }) + '</th><th class="n">' + t({ ko: "길이", en: "Length" }) + "</th><th>" + t({ ko: "그 뒤", en: "After" }) + "</th></tr></thead><tbody>" + eps + "</tbody></table></div>" +
       '<p class="note">' + t({ ko: "역전이 항상 침체로 이어지지는 않습니다 (2022~2024년 역전 뒤 아직 침체 없음). 출처: ", en: "Inversions don't always lead to recessions (none yet after 2022–24). Source: " }) + t(c.src) + "</p>" +
@@ -1196,7 +1225,7 @@
           en: "Three signals with a track record of warning about recessions. Several lighting up together matters more than any one alone." }) + "</p>" +
       '<div class="stats rc-stats">' + sig + "</div>" +
       '<h3 class="ad-h3">' + t({ ko: "12개월 안 침체 확률 (1990년~, 회색 = 실제 침체)", en: "Probability of recession within 12 months (since 1990, grey = actual recessions)" }) + "</h3>" +
-      seriesSvg(r.hist.map(function (h) { return [h[0], h[1] * 100]; }), { min: 0, max: 100, shade: r.nber, label: "Recession probability" }) + csvBtn("recession") +
+      seriesSvg(r.hist.map(function (h) { return [h[0], h[1] * 100]; }), { min: 0, max: 100, shade: r.nber, label: "Recession probability", unit: "%", dec: 0, names: [{ ko: "침체 확률", en: "Recession odds" }] }) + csvBtn("recession") +
       '<p class="note">' + t({ ko: "출처: ", en: "Source: " }) + t(r.src) + "</p><footer><p>" + t(UI.disc1) + "</p></footer></section>";
   }
   MINI.auctions = function () {
@@ -1324,7 +1353,7 @@
       statBox({ ko: "연준 총자산", en: "Fed assets" }, bn(q.now.assets), "") + statBox({ ko: "재무부 계좌", en: "Treasury account" }, bn(q.now.tga), "") +
       statBox({ ko: "역레포", en: "Reverse repo" }, "$" + num(q.now.rrp, 0) + "B", "") + "</div>" +
       '<h3 class="ad-h3">' + t({ ko: "순유동성 (조 달러, 2015년~)", en: "Net liquidity ($ trillion, since 2015)" }) + "</h3>" +
-      seriesSvg(q.hist.map(function (h) { return [h[0], h[4] / 1000]; }), { label: "Net liquidity" }) + csvBtn("liquidity") +
+      seriesSvg(q.hist.map(function (h) { return [h[0], h[4] / 1000]; }), { label: "Net liquidity", unit: { ko: "조 달러", en: "T$" }, names: [{ ko: "순유동성", en: "Net liquidity" }] }) + csvBtn("liquidity") +
       '<p class="note">' + t({ ko: "기준일 ", en: "As of " }) + esc(q.asof) + " · " + t(q.src) + "</p></section>";
   }
 
@@ -1384,14 +1413,26 @@
       var cx = X(new Date(x.year, 11, 31).getTime()).toFixed(1);
       return (x.lo != null && x.hi != null ? '<line class="pt-rng" x1="' + cx + '" x2="' + cx + '" y1="' + Y(x.hi).toFixed(1) + '" y2="' + Y(x.lo).toFixed(1) + '"/>' : "") + '<circle class="pt-sep" cx="' + cx + '" cy="' + Y(x.median).toFixed(1) + '" r="5"/>';
     }).join("");
-    var now = '<line class="sv-zero" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(p.now_mid).toFixed(1) + '" y2="' + Y(p.now_mid).toFixed(1) + '"/>';
+    // 읽기 층: 매달 말 시장·모델 값 (pathAt 과 같은 계산)
+    var ds = [], a0 = ymd(p.market.asof);
+    for (var mo = 0; ; mo++) {
+      var de = new Date(a0.getFullYear(), a0.getMonth() + mo + 1, 0);
+      if (de.getTime() > t1) break;
+      if (de.getTime() >= t0) ds.push(de.getFullYear() + "-" + ("0" + (de.getMonth() + 1)).slice(-2) + "-" + ("0" + de.getDate()).slice(-2));
+    }
+    var at = ds.map(function (d) { return pathAt(p, d); });
+    var ser = [{ n: { ko: "시장", en: "Market" }, c: "a", v: at.map(function (x) { return x.market; }) }];
+    if (md) ser.push({ n: { ko: "우리 모델", en: "Our model" }, c: "b", v: at.map(function (x) { return x.model; }) });
+    ser.forEach(function (s) { s.y = s.v.map(function (v) { return v == null ? null : Y(v); }); });
+    var spec = { xs: ds.map(function (d) { return X(d); }), lab: ds.map(function (d) { return svDate(d.slice(0, 7)); }), u: "%", d: 2, s: ser };
+    var now = '<line class="pt-lr" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(p.now_mid).toFixed(1) + '" y2="' + Y(p.now_mid).toFixed(1) + '"/>';
     var lr = p.sep.longrun != null ? '<line class="pt-lr" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(p.sep.longrun).toFixed(1) + '" y2="' + Y(p.sep.longrun).toFixed(1) + '"/>' : "";
     return '<div class="legend cv-legend"><span><i class="cv-k"></i>' + t({ ko: "시장 (단기 국채)", en: "Market (T-bills/notes)" }) + "</span>" +
       (md ? '<span><i class="cv-k b"></i>' + t({ ko: "우리 모델", en: "Our model" }) + "</span>" : "") +
       '<span><i class="pt-k"></i>' + t({ ko: "연준 점도표 중간값 (막대 = 범위)", en: "Fed dots median (bar = range)" }) + "</span>" +
       '<span><i class="cv-k c"></i>' + t({ ko: "지금 금리 · 장기 중립(점도표)", en: "Now · long-run neutral (dots)" }) + "</span></div>" +
-      '<div class="sv"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Rate paths">' + g + yt + xt + now + lr +
-      '<path class="sv-line" d="' + mk + '"/>' + (md ? '<path class="sv-line b" d="' + md + '"/>' : "") + sep + "</svg></div>";
+      '<div class="sv"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Rate paths"' + svAttr(spec) + ">" + g + yt + xt + now + lr +
+      '<path class="sv-line" d="' + mk + '"/>' + (md ? '<path class="sv-line b" d="' + md + '"/>' : "") + sep + svHover(spec, T, H - B) + "</svg></div>";
   }
   MINI.paths = function () {
     var p = data.paths;
@@ -1495,11 +1536,11 @@
       '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "분기", en: "Quarter" }) + '</th><th class="n">GDPNow</th><th class="n">' + t({ ko: "실제", en: "Actual" }) + '</th><th class="n">' + t({ ko: "차이", en: "Miss" }) + "</th></tr></thead><tbody>" + trk + "</tbody></table></div>" + csvBtn("gdpnow") +
       '<p class="note">' + t({ ko: "GDPNow는 각 분기 첫 GDP 발표 직전의 마지막 추정치이고, '실제'는 그 뒤 수정된 최신 값입니다.", en: "GDPNow is the last estimate before each quarter's first GDP release; 'actual' is the latest revised figure." }) + "</p>" +
       '<h3 class="ad-h3">' + t({ ko: "기대인플레", en: "Inflation expectations" }) + "</h3>" + head(inf) +
-      seriesSvg(e.infl_hist.map(function (h) { return [h[0], h[1]]; }), { label: "5y5y", extra: [{ pts: e.infl_hist.map(function (h) { return [h[0], h[2]]; }) }] }) + csvBtn("infl") +
+      seriesSvg(e.infl_hist.map(function (h) { return [h[0], h[1]]; }), { label: "5y5y", unit: "%", names: [{ ko: "시장 5y5y", en: "Market 5y5y" }, { ko: "클리블랜드 연은 1년", en: "Cleveland Fed 1-yr" }], extra: [{ pts: e.infl_hist.map(function (h) { return [h[0], h[2]]; }) }] }) + csvBtn("infl") +
       '<p class="note">' + t({ ko: "실선 = 시장 5y5y, 점선 = 클리블랜드 연은 1년. 연준 목표는 2%(PCE 기준)이고, 시장 BEI는 CPI 기준이라 보통 0.2~0.3%p 높게 나옵니다.",
         en: "Solid = market 5y5y, dashed = Cleveland Fed 1-yr. The Fed targets 2% PCE; breakevens are CPI-based and usually run 0.2–0.3pp higher." }) + "</p>" +
       '<h3 class="ad-h3">' + t({ ko: "임금", en: "Wages" }) + "</h3>" + head(wg) +
-      seriesSvg(e.wage_hist.map(function (h) { return [h[0], h[1]]; }), { label: "wages", extra: [{ pts: e.wage_hist.map(function (h) { return [h[0], h[2]]; }) }] }) + csvBtn("wages") +
+      seriesSvg(e.wage_hist.map(function (h) { return [h[0], h[1]]; }), { label: "wages", unit: "%", names: [{ ko: "애틀랜타 연은 임금 추적", en: "Atlanta Fed wage tracker" }, { ko: "평균 시간당 임금", en: "Avg hourly earnings" }], extra: [{ pts: e.wage_hist.map(function (h) { return [h[0], h[2]]; }) }] }) + csvBtn("wages") +
       '<p class="note">' + t({ ko: "실선 = 애틀랜타 연은 임금 추적, 점선 = 평균 시간당 임금. 임금 상승률 3.5% 안팎이 물가 2%와 맞는 수준으로 흔히 봅니다. 출처: ", en: "Solid = Atlanta Fed tracker, dashed = average hourly earnings. Wage growth around 3.5% is often seen as consistent with 2% inflation. Source: " }) + t(e.src) + "</p>" +
       "<footer><p>" + t(UI.disc1) + "</p></footer></section>";
   }
@@ -1515,7 +1556,7 @@
       '<div class="now-row">' + statBox({ ko: "기간 프리미엄", en: "Term premium" }, num(p.tp, 2) + "%", t({ ko: "1개월 ", en: "1 mo " }) + num(p.chg["1m"], 0, true) + "bp · " + t({ ko: "1년 ", en: "1 yr " }) + num(p.chg["1y"], 0, true) + "bp") +
       statBox({ ko: "금리 기대 부분", en: "Rate-expectation part" }, num(p.expect, 2) + "%", t({ ko: "10년 금리 ", en: "10-yr yield " }) + num(p.y10, 2) + "%") +
       statBox({ ko: "1990년 이후 위치", en: "Percentile since 1990" }, pct(p.pctile), t({ ko: "높을수록 보상이 큼", en: "higher = more compensation" })) + "</div>" +
-      seriesSvg(p.hist.map(function (h) { return [h[0], h[1]]; }), { zero: true, label: "Term premium", extra: [{ pts: p.hist.map(function (h) { return [h[0], h[2] != null && h[1] != null ? h[2] - h[1] : null]; }) }] }) + csvBtn("term") +
+      seriesSvg(p.hist.map(function (h) { return [h[0], h[1]]; }), { zero: true, label: "Term premium", unit: "%", names: [{ ko: "기간 프리미엄", en: "Term premium" }, { ko: "금리 기대 부분", en: "Rate-expectation part" }], extra: [{ pts: p.hist.map(function (h) { return [h[0], h[2] != null && h[1] != null ? h[2] - h[1] : null]; }) }] }) + csvBtn("term") +
       '<p class="note">' + t({ ko: "실선 = 기간 프리미엄, 점선 = 금리 기대 부분 (둘을 더하면 10년 무이표 금리). 기준일 ", en: "Solid = term premium, dashed = rate-expectation part (they sum to the 10-yr zero-coupon yield). As of " }) + esc(p.asof) + " · " + t(p.src) + "</p></section>";
   }
 
@@ -1632,7 +1673,7 @@
       statBox({ ko: "국고채 10년 − 3년", en: "KTB 10y − 3y" }, num(kshape, 2, true) + "%p", t(kshape < 0 ? { ko: "역전", en: "inverted" } : { ko: "정상", en: "normal" })) + "</div>" +
       '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">' + t({ ko: "한국", en: "Korea" }) + '</th><th class="n">' + t({ ko: "미국", en: "US" }) + '</th><th class="n">' + t({ ko: "차이 (한−미)", en: "Gap (KR−US)" }) + '</th><th class="n">' + t({ ko: "1년 전 차이", en: "Gap 1 yr ago" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
       '<h3 class="ad-h3">' + t({ ko: "한미 금리차 추이 (월평균, 2008년~)", en: "US–Korea rate gap (monthly avg, since 2008)" }) + "</h3>" +
-      seriesSvg(k.hist.map(function (h) { return [h[0], h[1]]; }), { zero: true, label: "policy gap", extra: [{ pts: k.hist.map(function (h) { return [h[0], h[3]]; }) }] }) +
+      seriesSvg(k.hist.map(function (h) { return [h[0], h[1]]; }), { zero: true, label: "policy gap", unit: "%p", names: [{ ko: "기준금리 차", en: "Policy-rate gap" }, { ko: "10년 국채 금리 차", en: "10-yr yield gap" }], extra: [{ pts: k.hist.map(function (h) { return [h[0], h[3]]; }) }] }) +
       '<p class="note">' + t({ ko: "실선 = 기준금리 차, 점선 = 10년 국채 금리 차. 0보다 아래면 한국 금리가 더 낮습니다. 출처: ", en: "Solid = policy-rate gap, dashed = 10-yr yield gap. Below zero means Korea is lower. Source: " }) + t(k.src) + "</p>" +
       csvBtn("krrates") + "<footer><p>" + t(UI.disc1) + "</p></footer></section>";
   }
@@ -4538,6 +4579,7 @@
   var tipEl = document.getElementById("tip");
   function show(e) {
     if (chartHover(e)) return;
+    if (svHover2(e)) return;
     var el = e.target.closest("[data-tip-ko]");
     if (!el || el.hasAttribute("data-aria")) { tipEl.style.opacity = 0; return; }
     tipEl.textContent = el.getAttribute("data-tip-" + root.lang);
@@ -4546,7 +4588,58 @@
     if (y + h > innerHeight - 8) y = e.clientY - h - 14;
     tipEl.style.left = x + "px"; tipEl.style.top = y + "px"; tipEl.style.opacity = 1;
   }
-  function hide() { tipEl.style.opacity = 0; }
+  function hide() { tipEl.style.opacity = 0; if (typeof svHide === "function") svHide(); }
+  // 작은 선 그래프(.sv) 읽기: 가장 가까운 시점에 십자선·점, 툴팁에 날짜와 값
+  function svShow(svg, clientX) {
+    var sp = svg._sv || (svg._sv = JSON.parse(svg.getAttribute("data-sv")));
+    var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (clientX - r.left) * vb.width / r.width;
+    var i = 0, best = Infinity;
+    sp.xs.forEach(function (v, k) { var dd = Math.abs(v - x); if (dd < best) { best = dd; i = k; } });
+    return svAt(svg, i, r, vb);
+  }
+  function svAt(svg, i, r, vb) {
+    var sp = svg._sv || (svg._sv = JSON.parse(svg.getAttribute("data-sv")));
+    r = r || svg.getBoundingClientRect(); vb = vb || svg.viewBox.baseVal;
+    i = Math.max(0, Math.min(sp.xs.length - 1, i));
+    svg._i = i;
+    var g = svg.querySelector(".sv-hov"), xh = g.querySelector(".sv-xh"), dots = g.querySelectorAll(".sv-hd"), X = sp.xs[i];
+    xh.setAttribute("x1", X); xh.setAttribute("x2", X);
+    var lang = root.lang, nm = function (n) { return lang === "ko" ? n.ko : trx(lang, n.en); };
+    var rows = sp.s.map(function (s, k) {
+      var y = s.y[i];
+      dots[k].style.display = y == null ? "none" : "";
+      if (y != null) { dots[k].setAttribute("cx", X); dots[k].setAttribute("cy", y); }
+      return s.v[i] == null ? "" : '<span class="tip-row"><i class="tip-k ' + s.c + '"></i>' + esc(nm(s.n)) + " <b>" + num(s.v[i], sp.d) + esc(typeof sp.u === "object" ? " " + nm(sp.u) : sp.u) + "</b></span>";
+    }).join("");
+    g.classList.add("on");
+    tipEl.innerHTML = '<span class="tip-d">' + esc(sp.lab[i]) + "</span>" + rows;
+    var px = r.left + X * r.width / vb.width, py = r.top + 8;
+    var w = tipEl.offsetWidth, h = tipEl.offsetHeight, tx = px + 14, ty = py - h - 6;
+    if (tx + w > innerWidth - 8) tx = px - w - 14;
+    if (ty < 8) ty = r.top + 8;
+    tipEl.style.left = Math.max(8, tx) + "px"; tipEl.style.top = ty + "px"; tipEl.style.opacity = 1;
+    return true;
+  }
+  function svHide() {
+    document.querySelectorAll(".sv-hov.on").forEach(function (g) { g.classList.remove("on"); });
+  }
+  function svHover2(e) {
+    var svg = e.target.closest && e.target.closest("svg[data-sv]");
+    if (!svg) { svHide(); return false; }
+    document.querySelectorAll(".sv-hov.on").forEach(function (g) { if (!svg.contains(g)) g.classList.remove("on"); });
+    return svShow(svg, e.clientX);
+  }
+  document.addEventListener("keydown", function (e) {  // 키보드: 그래프에 초점을 두고 ← →
+    var svg = document.activeElement;
+    if (!svg || !svg.matches || !svg.matches("svg[data-sv]") || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    e.preventDefault();
+    var sp = svg._sv || (svg._sv = JSON.parse(svg.getAttribute("data-sv")));
+    svAt(svg, (svg._i == null ? sp.xs.length - 1 : svg._i) + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 12 : 1));
+  });
+  document.addEventListener("focusin", function (e) {
+    if (e.target.matches && e.target.matches("svg[data-sv]")) { var sp = e.target._sv || (e.target._sv = JSON.parse(e.target.getAttribute("data-sv"))); svAt(e.target, e.target._i == null ? sp.xs.length - 1 : e.target._i); }
+  });
+  document.addEventListener("focusout", function (e) { if (e.target.matches && e.target.matches("svg[data-sv]")) { svHide(); hide(); } });
   function chartHover(e) {
     var box = e.target.closest(".chart");
     if (!box || box.classList.contains("big") || !box.querySelector("svg.plot").contains(e.target)) return false;
