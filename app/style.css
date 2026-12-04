@@ -938,3 +938,54 @@ td.weak { color: var(--danger); font-weight: 600; }
 .rr-z i.pos { background: var(--ln-a); }
 .rr-z i.neg { background: var(--ln-b); }
 .csv-btn { display: inline-block; margin: 2px 12px 6px 0; font-size: 13px; }
+
+/* ---------- 첫 화면 다듬기 (2026-12-04) ---------- */
+/* 맨 위: 다음 FOMC 한눈에 (금리 탭의 남색 히어로를 작게) */
+.home-hero { padding: 0; }
+.home-hero .hh-link { appearance: none; display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; background: none; border: 0;
+  color: inherit; font: inherit; padding: 22px 22px 18px; cursor: pointer; border-radius: inherit; }
+.home-hero .hh-link:focus-visible { outline: 2px solid var(--hero-ink-2); outline-offset: -4px; }
+.home-hero .big { margin: 0; }
+.home-hero .big b { font-size: 40px; }
+.home-hero .big > span { font-size: 15px; }
+.hh-dd { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: var(--hero-ink); font-weight: 600; font-size: 12px; }
+.hh-bar { display: flex; gap: 3px; height: 10px; border-radius: 999px; overflow: hidden; }
+.hh-seg { display: block; min-width: 3px; }
+.hh-seg.s0, .hh-dot.s0 { background: #7fb0ec; }
+.hh-seg.s1, .hh-dot.s1 { background: #c7d3e8; }
+.hh-seg.s2, .hh-dot.s2 { background: #ffffff; }
+.hh-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--hero-ink-2); }
+.hh-leg .on { color: var(--hero-ink); }
+.hh-leg b { font-variant-numeric: tabular-nums; }
+.hh-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.hh-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; margin-top: 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 13px; color: var(--hero-ink-2); }
+.hh-go { color: var(--hero-ink); font-weight: 600; white-space: nowrap; }
+
+/* 나라별 금리 띠: 옆으로 밀어서 보기 */
+.home-strip { display: flex; gap: 8px; overflow-x: auto; margin: -2px -2px 14px; padding: 2px 2px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.home-strip::-webkit-scrollbar { display: none; }
+.hs-item { appearance: none; flex: none; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  font: inherit; font-size: 13.5px; padding: 8px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.hs-item:hover { border-color: var(--base); }
+.hs-nm { font-weight: 600; }
+.hs-rt { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hs-item .chip { font-size: 11.5px; padding: 1px 8px; }
+.hs-all { color: var(--hold); font-weight: 600; }
+
+/* 요약 카드: 분류 표시 + 왼쪽 색 띠, 숫자는 크게 */
+.card.mini { position: relative; overflow: hidden; }
+.card.mini[class*="cat-"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--cat, var(--line)); }
+.cat-rate { --cat: var(--hike); } .cat-bond { --cat: var(--hold); } .cat-econ { --cat: var(--ln-b); }
+.cat-world, .cat-korea { --cat: var(--base); }
+.cat-world .mini-cat, .cat-korea .mini-cat { color: var(--muted); }
+.mini-meta { display: flex; align-items: center; gap: 8px; min-height: 0; }
+.mini-meta:empty { display: none; }
+.mini-cat { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--cat, var(--muted)); }
+.mini-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; margin-top: 12px; }
+.mini-stats > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ms-l { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-v { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.mini-stats + .mini-line { margin-top: 8px; }
+.qnote { text-align: center; margin: 4px 0 14px; }
+.home-hero { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }

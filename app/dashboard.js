@@ -1010,8 +1010,10 @@
   }
   // 첫 화면 요약 카드: 제목 줄 전체가 버튼, 누르면 그 카드의 전체 내용(카드 상세 페이지)
   function miniCard(key, title, body, eyebrow) {
-    return '<section class="card mini"><button type="button" class="mini-hd" data-card="' + key + '">' +
-      '<span class="mini-t">' + (eyebrow ? '<span class="eyebrow">' + eyebrow + "</span>" : "") + "<b>" + t(title) + "</b></span>" +
+    var cat = typeof CARD_CAT !== "undefined" && CARD_CAT[key];
+    return '<section class="card mini' + (cat ? " cat-" + cat : "") + '"><button type="button" class="mini-hd" data-card="' + key + '">' +
+      '<span class="mini-t"><span class="mini-meta">' + (cat ? '<span class="mini-cat">' + t(CAT_NAME[cat]) + "</span>" : "") +
+      (eyebrow ? '<span class="eyebrow">' + eyebrow + "</span>" : "") + "</span><b>" + t(title) + "</b></span>" +
       '<span class="mini-go">' + t({ ko: "자세히", en: "More" }) + ' <span aria-hidden="true">›</span></span></button>' + body + "</section>";
   }
   var MINI = {
@@ -1145,8 +1147,8 @@
     if (!c || !c.snaps) return "";
     var st = curveState(c), y = c.snaps[0].y;
     return miniCard("curve", { ko: "미국 수익률 곡선", en: "US yield curve" },
-      '<p class="mini-line"><span class="lv lv' + st.lv + '">' + t(st.long) + "</span></p>" +
-      '<p class="mini-line lab">' + t({ ko: "10년−3개월 ", en: "10y–3m " }) + num(c.spread_now.t10y3m, 2, true) + "%p · 2Y " + num(y[2], 2) + "% · 10Y " + num(y[4], 2) + "%</p>", mdS(c.asof));
+      miniStats([[{ ko: "10년−3개월", en: "10y−3m" }, num(c.spread_now.t10y3m, 2, true) + "%p"], [{ ko: "2년", en: "2-yr" }, num(y[2], 2) + "%"], [{ ko: "10년", en: "10-yr" }, num(y[4], 2) + "%"]]) +
+      '<p class="mini-line"><span class="lv lv' + st.lv + '">' + t(st.long) + "</span></p>", mdS(c.asof));
   };
   function curveSection() {
     var c = data.curve;
@@ -1180,7 +1182,7 @@
     var r = data.recession;
     if (!r || !r.signals) return "";
     return miniCard("recession", { ko: "경기침체 확률 계기판", en: "Recession dashboard" },
-      '<p class="mini-line">' + t({ ko: "12개월 안 침체 확률 ", en: "Recession odds, 12 mo " }) + "<b>" + pct(r.prob) + "</b></p>" +
+      miniStats([[{ ko: "12개월 안 침체 확률", en: "Recession odds, 12 mo" }, pct(r.prob)]]) +
       '<ul class="mini-rows rc">' + r.signals.map(function (s) { return '<li><span class="lv lv' + s.level + '">' + t(LV[s.level]) + "</span><span>" + t(s.name) + "</span></li>"; }).join("") + "</ul>", r.asof);
   };
   function recessionSection() {
@@ -1397,8 +1399,8 @@
     var y = String(ymd(p.market.asof).getFullYear() + 1), a = pathAt(p, y + "-12-31");
     var f = function (v) { return v == null ? "–" : num(v, 2) + "%"; };
     return miniCard("paths", { ko: "금리 경로: 연준 vs 시장 vs 우리", en: "Rate path: Fed vs market vs us" },
-      '<p class="mini-line">' + t({ ko: y + "년 말 · 연준 ", en: "End-" + y + " · Fed " }) + "<b>" + f(a.sep && a.sep.median) + "</b>" + t({ ko: " · 시장 ", en: " · market " }) + "<b>" + f(a.market) + "</b>" +
-      (a.model != null ? t({ ko: " · 우리 ", en: " · us " }) + "<b>" + f(a.model) + "</b>" : "") + "</p>", t({ ko: "지금 ", en: "Now " }) + num(p.now_mid, 3) + "%");
+      miniStats([[{ ko: "연준 점도표", en: "Fed dots" }, f(a.sep && a.sep.median)], [{ ko: "시장", en: "Market" }, f(a.market)]].concat(a.model != null ? [[{ ko: "우리 모델", en: "Our model" }, f(a.model)]] : [])) +
+      '<p class="mini-line lab">' + t({ ko: y + "년 말 예상 · 지금 " + num(p.now_mid, 3) + "%", en: "End-" + y + " · now " + num(p.now_mid, 3) + "%" }) + "</p>");
   };
   function pathsSection() {
     var p = data.paths;
@@ -1467,10 +1469,8 @@
     var f = function (k) { return (e.infl.filter(function (x) { return x.key === k; })[0] || {}).now; };
     var w = e.wages[0] || {};
     return miniCard("econ", { ko: "미국 경제 대시보드", en: "US economy dashboard" },
-      '<ul class="mini-rows">' +
-      "<li><span>" + t({ ko: "성장 (GDPNow " + e.gdpnow.q + ")", en: "Growth (GDPNow " + e.gdpnow.q + ")" }) + "</span><b>" + num(e.gdpnow.now, 1) + "%</b><span></span></li>" +
-      "<li><span>" + t({ ko: "기대인플레 5y5y", en: "Inflation exp. 5y5y" }) + "</span><b>" + num(f("T5YIFR"), 2) + "%</b><span></span></li>" +
-      "<li><span>" + t({ ko: "임금 (애틀랜타 연은)", en: "Wages (Atlanta Fed)" }) + "</span><b>" + num(w.now, 1) + "%</b><span></span></li></ul>");
+      miniStats([[{ ko: "성장 (GDPNow)", en: "Growth (GDPNow)" }, num(e.gdpnow.now, 1) + "%"], [{ ko: "기대인플레 5y5y", en: "Infl. exp. 5y5y" }, num(f("T5YIFR"), 2) + "%"],
+                 [{ ko: "임금 상승", en: "Wage growth" }, num(w.now, 1) + "%"]]));
   };
   function econSection() {
     var e = data.econ;
@@ -1541,7 +1541,8 @@
     if (rr.length < 3) return "";
     var hi = rr[0], lo = rr[rr.length - 1];
     return miniCard("realrates", { ko: "나라별 실질금리", en: "Real policy rates by country" },
-      '<p class="mini-line">' + t({ ko: "가장 높음 ", en: "Highest " }) + t(hi.name) + " <b>" + num(hi.real, 1, true) + "%</b> · " + t({ ko: "가장 낮음 ", en: "lowest " }) + t(lo.name) + " <b>" + num(lo.real, 1, true) + "%</b></p>");
+      miniStats([[{ ko: "가장 높음 · " + hi.name.ko, en: "Highest · " + hi.name.en }, num(hi.real, 1, true) + "%"], [{ ko: "가장 낮음 · " + lo.name.ko, en: "Lowest · " + lo.name.en }, num(lo.real, 1, true) + "%"]]) +
+      '<p class="mini-line lab">' + t({ ko: "정책금리 − 물가", en: "Policy rate − inflation" }) + "</p>");
   };
   function realRatesSection() {
     var rr = realRates();
@@ -1610,10 +1611,8 @@
     if (!k || !k.snaps) return "";
     var g = k.gap_now;
     return miniCard("krrates", { ko: "한국 금리와 한미 금리차", en: "Korea rates and the US gap" },
-      '<ul class="mini-rows">' +
-      "<li><span>" + t({ ko: "기준금리 차 (한−미)", en: "Policy gap (KR−US)" }) + "</span><b>" + num(g.policy, 2, true) + "%p</b><span></span></li>" +
-      "<li><span>" + t({ ko: "국고채 3년 − 미국 2년", en: "3-yr KTB − US 2-yr" }) + "</span><b>" + num(g.short, 2, true) + "%p</b><span></span></li>" +
-      "<li><span>" + t({ ko: "국고채 10년 − 미국 10년", en: "10-yr KTB − US 10-yr" }) + "</span><b>" + num(g.long, 2, true) + "%p</b><span></span></li></ul>", mdS(k.asof));
+      miniStats([[{ ko: "기준금리 차", en: "Policy gap" }, num(g.policy, 2, true) + "%p"], [{ ko: "3년물 차", en: "Short gap" }, num(g.short, 2, true) + "%p"],
+                 [{ ko: "10년물 차", en: "10-yr gap" }, num(g.long, 2, true) + "%p"]]) + '<p class="mini-line lab">' + t({ ko: "한국 − 미국 · 마이너스면 한국이 더 낮음", en: "Korea − US · negative means Korea is lower" }) + "</p>", mdS(k.asof));
   };
   function krRatesSection() {
     var k = data.kr_rates;
@@ -1669,6 +1668,57 @@
         en: "Brackets = cases. " + rr.n_events + " rate changes since " + (rr.since || "").slice(0, 4) + ". Averages; moves depend on whether the decision was expected. Source: Bank of Korea ECOS daily data" }) + "</p></section>";
   }
 
+  // ---------- 첫 화면 맨 위: 다음 FOMC 한눈에 + 나라별 금리 띠 (앱의 핵심을 첫 화면에서 바로) ----------
+  function homeHero() {
+    var o = data.odds && data.odds.lead && data.odds.lead.p, m = data.meta;
+    if (!o || m.target_high == null) return "";
+    var top = o.indexOf(Math.max.apply(null, o));
+    var us = ((data.calendar || {}).banks || []).filter(function (b) { return b.key === "us"; })[0];
+    var nx = us && (us.next || []).filter(function (x) { return !x.approx && dday(x.d) >= 0; })[0];
+    var seg = [0, 1, 2].map(function (i) {
+      return '<i class="hh-seg s' + i + '" style="flex-grow:' + Math.max(o[i], 0.004).toFixed(4) + '"></i>';
+    }).join("");
+    var leg = [0, 1, 2].map(function (i) {
+      return '<span class="' + (i === top ? "on" : "") + '"><i class="hh-dot s' + i + '"></i>' + t({ ko: UI.classes.ko[i], en: UI.classes.en[i] }) + " <b>" + pct(o[i]) + "</b></span>";
+    }).join("");
+    return '<section class="card hero home-hero"><button type="button" class="hh-link" data-tab="overview">' +
+      '<span class="eyebrow">' + t({ ko: "다음 FOMC", en: "Next FOMC" }) + (nx ? " · " + calDate(nx) + ' <span class="hh-dd">' + ddayTxt(nx) + "</span>" : "") + "</span>" +
+      '<span class="big"><b>' + t({ ko: UI.classes.ko[top], en: UI.classes.en[top] }) + " " + pct(o[top]) + "</b><span>" + t({ ko: "가능성이 가장 높아요", en: "most likely" }) + "</span></span>" +
+      '<span class="hh-bar" aria-hidden="true">' + seg + "</span>" +
+      '<span class="hh-leg">' + leg + "</span>" +
+      '<span class="hh-foot"><span>' + t({ ko: "지금 목표범위 ", en: "Target now " }) + num(m.target_low, 2) + "–" + num(m.target_high, 2) + "%</span>" +
+      '<span class="hh-go">' + t({ ko: "근거 보기", en: "Why" }) + ' <span aria-hidden="true">›</span></span></span></button></section>';
+  }
+  function homeStrip() {  // 나라별 금리 띠: 고정한 나라 먼저
+    var rows = allRows().filter(function (r) { return r.tab !== "overview"; });
+    if (!rows.length) return "";
+    var pn = pins();
+    rows.sort(function (a, b) { return (pn.indexOf(a.tab) < 0) - (pn.indexOf(b.tab) < 0); });
+    return '<nav class="home-strip" aria-label="' + esc(tt({ ko: "나라별 금리", en: "Rates by country" })) + '">' + rows.map(function (r) {
+      return '<button type="button" class="hs-item" data-tab="' + r.tab + '"><span class="hs-nm">' + t(r.name) + "</span>" +
+        '<span class="hs-rt">' + (r.rate || "–") + "</span>" + (r.sig != null ? chip(r.sig, r.stance ? true : false) : "") + "</button>";
+    }).join("") + '<button type="button" class="hs-item hs-all" data-tab="countries">' + t({ ko: "전체 보기", en: "See all" }) + ' <span aria-hidden="true">›</span></button></nav>';
+  }
+  // 첫 화면 카드 분류 (제목 위 작은 표시)
+  var CARD_CAT = {
+    paths: "rate", record: "rate", fomc: "rate", releases: "rate", curve: "bond", auctions: "bond",
+    econ: "econ", recession: "econ", flash: "econ", weekly: "rate", realrates: "world", krrates: "korea", fx: "world"
+  };
+  var CAT_NAME = { rate: { ko: "금리", en: "Rates" }, bond: { ko: "채권", en: "Bonds" }, econ: { ko: "경제", en: "Economy" }, world: { ko: "세계", en: "Global" }, korea: { ko: "한국", en: "Korea" } };
+  function miniStats(items) {  // 작은 라벨 + 큰 숫자 (한눈에 읽히게)
+    return '<div class="mini-stats">' + items.map(function (x) {
+      return '<div><span class="ms-l">' + t(x[0]) + '</span><b class="ms-v' + (x[2] ? " " + x[2] : "") + '">' + x[1] + "</b></div>";
+    }).join("") + "</div>";
+  }
+
+  // 첫 화면 기본 순서: 오늘 것 → 금리 → 채권·경제 → 한국·세계 (사용자가 바꾼 순서는 그대로)
+  (function () {
+    var ORDER = ["flash", "brief", "paths", "releases", "record", "weekly", "curve", "recession", "econ", "krrates", "realrates", "fx", "fomc", "auctions", "install"];
+    HOME_CARDS.sort(function (a, b) {
+      var i = ORDER.indexOf(a[0]), j = ORDER.indexOf(b[0]);
+      return (i < 0 ? 99 : i) - (j < 0 ? 99 : j);
+    });
+  })();
   function cardView() {  // 첫 화면 카드의 전체 내용
     var f = CARD_FULL[view.card];
     return (f ? f() : "") || '<section class="card"><p class="sub">' + t({ ko: "보여 줄 내용이 없습니다.", en: "Nothing to show." }) + "</p></section>";
@@ -1676,8 +1726,9 @@
   function allView() {
     var c = homeCfg();
     var q = data.quality, qn = q && q.issues ? q.issues.length : 0;
-    return (qn ? '<p class="note qnote"><button type="button" class="linkbtn" data-tab="method">' + t({ ko: "데이터 점검: 자료 " + qn + "개 갱신 지연·이상값 확인 중 ›", en: "Data checks: " + qn + " series delayed or under review ›" }) + "</button></p>" : "") +
+    return homeHero() + homeStrip() +
       c.order.filter(function (k) { return c.hidden.indexOf(k) < 0; }).map(function (k) { return MINI[k] ? MINI[k]() : homeCard(k)[2](); }).join("") +
+      (qn ? '<p class="note qnote"><button type="button" class="linkbtn" data-tab="method">' + t({ ko: "데이터 점검: 자료 " + qn + "개 갱신 지연·이상값 확인 중 ›", en: "Data checks: " + qn + " series delayed or under review ›" }) + "</button></p>" : "") +
       "<footer><p>" + t(UI.disc1) + "</p></footer>";
   }
 
