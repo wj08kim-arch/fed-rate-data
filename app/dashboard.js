@@ -1730,6 +1730,46 @@
       '<span class="hh-foot"><span>' + t({ ko: "지금 목표범위 ", en: "Target now " }) + num(m.target_low, 2) + "–" + num(m.target_high, 2) + "%</span>" +
       '<span class="hh-go">' + t({ ko: "근거 보기", en: "Why" }) + ' <span aria-hidden="true">›</span></span></span></button></section>';
   }
+  // ---------- FOMC 성적표: 결정 전(7일 안)엔 우리·시장 예상, 결정 뒤(10일)엔 실제 결과와 채점 (meetings.fomc_score) ----------
+  function fomcScore() {
+    var f = data.fomc_score;
+    if (!f || !f.phase || !f.p) return "";
+    var CL = { "-1": 0, "0": 1, "1": 2 }, after = f.phase === "after";
+    var mark = function (ok) {
+      if (ok == null) return "";
+      return ok ? '<span class="fs-res ok"><span aria-hidden="true">✓</span> ' + t({ ko: "적중", en: "Right" }) + "</span>"
+                : '<span class="fs-res no"><span aria-hidden="true">✗</span> ' + t({ ko: "빗나감", en: "Missed" }) + "</span>";
+    };
+    var cell = function (lab, body, sub, res) {
+      return '<div class="fs-cell"><span class="ms-l">' + t(lab) + '</span><span class="fs-v">' + body + "</span>" +
+        (sub ? '<span class="lab">' + sub + "</span>" : "") + mark(res) + "</div>";
+    };
+    var rng = function (r) { return r && r[1] != null ? num(r[0], 2) + "–" + num(r[1], 2) + "%" : "–"; };
+    var mk = f.mkt;
+    var cells = cell({ ko: "우리 전망", en: "Our call" }, chip(f.call, false), t({ ko: "확률 {v}", en: "Odds {v}" }, { v: pct(f.p[CL[String(f.call)]]) }), after ? f.hit : null) +
+      cell({ ko: "시장 예상", en: "Market" }, mk ? chip(mk.sig, false) : "–", mk ? (mk.bp > 0 ? "+" : mk.bp < 0 ? "−" : "") + Math.abs(mk.bp) + "bp" : "", after ? f.mkt_hit : null) +
+      cell({ ko: "실제 결정", en: "Actual" }, after ? chip(f.actual, false) : '<span class="fs-wait">' + t({ ko: "발표 전", en: "Not yet" }) + "</span>",
+        after ? rng(f.old) + " → " + rng(f.new) : t({ ko: "지금 {v}", en: "Now {v}" }, { v: rng(f.old) }), null);
+    var head = after
+      ? (f.actual === 0 ? t({ ko: "연준 금리 동결", en: "The Fed held rates" }) : f.actual > 0 ? t({ ko: "연준 0.25%p 인상", en: "The Fed hiked by 0.25pp" }) : t({ ko: "연준 0.25%p 인하", en: "The Fed cut by 0.25pp" })) +
+        " — " + (f.hit ? t({ ko: "우리 전망이 맞았습니다", en: "Our call was right" }) : t({ ko: "우리 전망은 빗나갔습니다", en: "Our call missed" }))
+      : f.phase === "today" ? t({ ko: "오늘 발표 — 결과를 기다리는 중", en: "Decision today — waiting for the result" })
+      : t({ ko: "채점 준비: 우리와 시장의 예상", en: "Ready to score: our call and the market's" });
+    var sinceTxt = f.us_n ? t({ ko: "미국 누적 {n}번 중 {h}번 적중.", en: "{h} of {n} US calls right so far." }, { n: f.us_n, h: f.us_hits }) : "";
+    var diff = after && data.fomc_diff && data.fomc_diff.date === f.date;
+    return '<section class="card fs-card' + (after ? (f.hit ? " is-ok" : " is-no") : "") + '">' +
+      '<div class="eyebrow">' + t({ ko: "FOMC 성적표", en: "FOMC scorecard" }) + " · " + calDate({ d: f.date }) +
+      (f.phase === "before" ? ' <span class="hh-dd">' + ddayTxt({ d: f.date }) + "</span>" : "") + "</div>" +
+      "<h2>" + head + "</h2>" +
+      '<div class="fs-grid">' + cells + "</div>" +
+      '<p class="note">' + (f.phase === "before" ? t({ ko: "우리 전망과 시장 예상은 {d} 기준이며 매일 바뀝니다.", en: "Our call and the market view are as of {d} and change daily." }, { d: mdS(f.call_from) })
+        : t({ ko: "우리 전망과 시장 예상은 결정 전 마지막 업데이트({d}) 기준입니다.", en: "Our call and the market view are from the last update before the decision ({d})." }, { d: mdS(f.call_from) })) + " " +
+      t({ ko: "시장 예상은 1개월 국채 금리와 실효 연방기금금리의 차이로 본 근사치로, ±10bp를 넘으면 인상·인하 쪽으로 읽습니다.", en: "The market view is an approximation from the 1-month Treasury yield minus the effective fed funds rate; beyond ±10bp it reads as a hike or cut." }) +
+      (f.phase === "before" ? " " + t({ ko: "발표는 미국 동부 오후 2시(한국 다음 날 새벽 4시)이고, 30분쯤 뒤 이 카드에서 바로 채점합니다.", en: "The decision comes at 2pm ET; this card scores it about 30 minutes later." }) : "") +
+      (sinceTxt ? " " + sinceTxt : "") + "</p>" +
+      '<div class="btn-row">' + (diff ? '<button type="button" class="linkbtn" data-card="fomc">' + t({ ko: "성명서에서 바뀐 문장 보기", en: "What changed in the statement" }) + "</button>" : "") +
+      '<button type="button" class="linkbtn" data-card="record">' + t({ ko: "전체 채점 기록", en: "Full scoring record" }) + "</button></div></section>";
+  }
   function homeStrip() {  // 나라별 금리 띠: 고정한 나라 먼저
     var rows = allRows().filter(function (r) { return r.tab !== "overview"; });
     if (!rows.length) return "";
@@ -1767,7 +1807,8 @@
   function allView() {
     var c = homeCfg();
     var q = data.quality, qn = q && q.issues ? q.issues.length : 0;
-    return homeHero() + homeStrip() +
+    var fs = fomcScore(), fsTop = fs && data.fomc_score.phase !== "before";
+    return (fsTop ? fs : "") + homeHero() + (fsTop ? "" : fs) + homeStrip() +
       c.order.filter(function (k) { return c.hidden.indexOf(k) < 0; }).map(function (k) { return MINI[k] ? MINI[k]() : homeCard(k)[2](); }).join("") +
       (qn ? '<p class="note qnote"><button type="button" class="linkbtn" data-tab="method">' + t({ ko: "데이터 점검: 자료 " + qn + "개 갱신 지연·이상값 확인 중 ›", en: "Data checks: " + qn + " series delayed or under review ›" }) + "</button></p>" : "") +
       "<footer><p>" + t(UI.disc1) + "</p></footer>";
@@ -2053,6 +2094,7 @@
           (auth.session ? item("account", { ko: "계정", en: "Account" }, "", false, { ko: "로그인 정보 · 회원 탈퇴", en: "Sign-in details, delete account" }) : "") +
           (alertsAvail() ? item("setalert", { ko: "알림", en: "Notifications" }, "", false, { ko: "휴대폰 알림·받을 항목·주간 이메일", en: "Phone alerts, what to receive, weekly email" }) : "") +
           item("method", { ko: "방법론 · 모델 변경 기록", en: "Methodology · model changes" }, "", false, { ko: "계산 방법, 검증, 데이터 출처, 바뀐 날", en: "How it's computed, tested, sourced and changed" }) + 
+          '<button type="button" class="mn-item" data-tab="all" data-tour-start><span class="mn-l"><span class="mn-nm">' + t({ ko: "처음 사용 안내 다시 보기", en: "Replay the quick tour" }) + '</span><span class="mn-sub">' + t({ ko: "첫 화면의 주요 부분을 4단계로 짚어 줍니다", en: "A 4-step walk through the home screen" }) + "</span></span></button>" +
           '<button type="button" class="mn-item mn-langtoggle" data-langtoggle aria-expanded="false" aria-controls="mn-langlist">' +
           '<span class="mn-l"><span class="mn-nm">Languages · ' + t({ ko: "언어", en: "Language", zh: "语言", ja: "言語", es: "Idioma", fr: "Langue", de: "Sprache", nl: "Taal" }) + "</span></span>" +
           '<span class="mn-r"><b class="mn-curlang">' + LANGS.map(function (l) { return '<span class="' + l + '">' + LANG_NAME[l] + "</span>"; }).join("") + '</b><span class="mn-chev mn-caret" aria-hidden="true">›</span></span></button>' +
@@ -3849,6 +3891,72 @@
       en: "This app provides economic information and statistical analysis. It is not investment advice or a recommendation to buy or sell; all outlooks and probabilities are model estimates." }) +
       '</p><button type="button" class="refresh" data-notice-ok>' + t({ ko: "확인했어요", en: "Got it" }) + "</button></section>";
   }
+  // ---------- 처음 쓰는 사람용 안내: 첫 방문 때 한 번 (안내문 확인 뒤), 메뉴 > 설정에서 다시 보기 ----------
+  var TOUR_KEY = "fed-dash-tour", tourI = -1;
+  var TOUR = [
+    { sel: ".fs-card, .home-hero", h: { ko: "다음 FOMC 한눈에", en: "The next FOMC at a glance" },
+      b: { ko: "연준이 다음 회의에서 금리를 올릴지·동결할지·내릴지, 우리 모델이 본 확률입니다. 누르면 그렇게 본 근거가 나옵니다. 결정이 나오면 이 자리에서 우리 전망을 채점합니다.",
+           en: "Our model's odds that the Fed hikes, holds or cuts at its next meeting. Tap for the reasons. When the decision comes, we score our call right here." } },
+    { sel: ".home-strip", h: { ko: "나라별 금리", en: "Rates by country" },
+      b: { ko: "나라별 지금 기준금리와 우리 전망(인상·동결·인하)입니다. 옆으로 밀어 더 보고, 누르면 그 나라 화면으로 갑니다.",
+           en: "Each country's policy rate and our call (hike, hold, cut). Swipe for more; tap one to open that country." } },
+    { sel: ".card.mini", h: { ko: "요약 카드", en: "Summary cards" },
+      b: { ko: "카드마다 '자세히'를 누르면 전체 내용이 열립니다. 그래프는 손가락으로 누르거나 마우스를 올리면 그날 값이 보입니다.",
+           en: "Tap 'More' on any card for the full view. On charts, tap or hover to see that day's values." } },
+    { sel: ".mn-btn[data-menu]", h: { ko: "메뉴", en: "Menu" },
+      b: { ko: "나라별 화면, 내 돈 계산기, 휴대폰 알림, 언어·화면 설정은 여기 있습니다. 첫 화면 카드 순서도 메뉴 > 첫 화면 편집에서 바꿀 수 있어요.",
+           en: "Country screens, the money calculator, phone alerts, language and display settings live here. Reorder Home cards under Menu > Edit home screen." } }
+  ];
+  function tourSeen() { try { return localStorage.getItem(TOUR_KEY) === "1"; } catch (e) { return true; } }
+  function tourTarget(i) {
+    var els = document.querySelectorAll(TOUR[i].sel);
+    for (var k = 0; k < els.length; k++) if (els[k].offsetParent || getComputedStyle(els[k]).position === "fixed") return els[k];
+    return null;
+  }
+  function tourEnd() {
+    tourI = -1;
+    try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {}
+    document.querySelectorAll(".tour-on").forEach(function (x) { x.classList.remove("tour-on"); });
+    var box = document.getElementById("tour");
+    if (box) box.remove();
+  }
+  function tourShow(i, still) {
+    while (i < TOUR.length && !tourTarget(i)) i++;
+    if (i >= TOUR.length) { tourEnd(); return; }
+    tourI = i;
+    document.querySelectorAll(".tour-on").forEach(function (x) { x.classList.remove("tour-on"); });
+    var el = tourTarget(i), st = TOUR[i], last = i === TOUR.length - 1;
+    el.classList.add("tour-on");
+    if (!still && el.scrollIntoView) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    var box = document.getElementById("tour");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "tour"; box.className = "tour"; box.setAttribute("role", "dialog"); box.setAttribute("aria-live", "polite");
+      box.setAttribute("data-html2canvas-ignore", "");
+      document.body.appendChild(box);
+    }
+    box.setAttribute("aria-label", tt({ ko: "처음 사용 안내", en: "Quick tour" }));
+    box.innerHTML = '<div class="tour-step">' + (i + 1) + " / " + TOUR.length + "</div><b>" + t(st.h) + "</b><p>" + t(st.b) + "</p>" +
+      '<div class="tour-btns"><button type="button" class="linkbtn" data-tour-skip>' + t({ ko: "건너뛰기", en: "Skip" }) + "</button>" +
+      '<button type="button" class="refresh gate-go" data-tour-next>' + t(last ? { ko: "시작하기", en: "Get started" } : { ko: "다음", en: "Next" }) + "</button></div>";
+    if (!still) { var nb = box.querySelector("[data-tour-next]"); if (nb) nb.focus({ preventScroll: true }); }
+  }
+  function tourMaybe() {  // render() 끝에서: 첫 화면이고, 안내문을 확인했고, 아직 안 봤을 때
+    if (view.tab !== "all" || view.card || window.__FED_DATA__ || !noticeSeen()) { if (tourI >= 0) tourEnd(); return; }
+    if (tourI >= 0) { tourShow(tourI, true); return; }  // 다시 그려진 화면에 강조만 다시
+    if (!tourSeen()) tourShow(0);
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-tour-next]")) { tourShow(tourI + 1); return; }
+    if (e.target.closest("[data-tour-skip]")) { tourEnd(); return; }
+    if (e.target.closest("[data-tour-start]")) {
+      try { localStorage.removeItem(TOUR_KEY); } catch (err) {}
+      tourI = -1; view.card = null; render(); scrollTo(0, 0);
+      return;
+    }
+    if (e.target.closest("[data-notice-ok]")) setTimeout(tourMaybe, 0);
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && tourI >= 0) tourEnd(); });
   function render() {
     if (acctOn()) { app.innerHTML = acctView(); setLang(root.lang); return; }
     if (gateOn()) { app.innerHTML = gateView(); setLang(root.lang); return; }
@@ -3862,6 +3970,7 @@
     var selTab = app.querySelector('nav.tabs [aria-selected="true"]'), nav = app.querySelector("nav.tabs");
     if (selTab && nav && (selTab.offsetLeft + selTab.offsetWidth > nav.scrollLeft + nav.clientWidth || selTab.offsetLeft < nav.scrollLeft))
       nav.scrollLeft = selTab.offsetLeft - 16;
+    tourMaybe();
   }
 
   // 불러오는 동안 보여 주는 첫 화면: 앱 로고 + 이름 (app/web/icons/192.png를 그대로 넣음)
