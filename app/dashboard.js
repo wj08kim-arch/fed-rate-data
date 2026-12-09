@@ -639,6 +639,11 @@
       '<p class="note"><a href="' + esc(safeUrl(d.url)) + '" target="_blank" rel="noopener">' + t({ ko: "최근 성명서 원문", en: "Latest statement" }) + "</a> · " +
       '<a href="' + esc(safeUrl(d.prev_url)) + '" target="_blank" rel="noopener">' + t({ ko: "전 성명서 원문", en: "Previous statement" }) + "</a> · " + t({ ko: "출처: 미국 연방준비제도", en: "Source: Federal Reserve" }) + "</p></section>";
   }
+  function vsLine(r) {  // 우리·시장 둘 다 채점된 결정만 비교
+    var v = r && r.vs;
+    if (!v || !v.n) return "";
+    return '<p class="sub vs-line">' + t({ ko: "우리와 시장을 함께 채점한 {n}번: 우리 {a}번 · 시장 {b}번 적중", en: "Scored side by side {n} times: us {a}, market {b}" }, { n: v.n, a: v.ours, b: v.mkt }) + "</p>";
+  }
   function recordHtml(r) {
     if (!r) return "";
     var SIGT = function (v) { return v == null ? "–" : chip(v, false); };
@@ -649,12 +654,15 @@
     }
     var tr = r.items.slice(0, 12).map(function (x) {
       var res = x.hit == null ? '<span class="lab">' + t({ ko: "결과 확인 중", en: "Pending" }) + "</span>" : x.hit ? '<b class="hit">' + t({ ko: "일치", en: "Hit" }) + "</b>" : '<span class="miss">' + t({ ko: "불일치", en: "Miss" }) + "</span>";
-      return "<tr><td>" + esc(x.date) + "</td><td>" + t(x.name) + "</td><td>" + SIGT(x.call) + (x.call_p ? ' <span class="lab">' + pct(x.call_p) + "</span>" : "") + "</td><td>" + SIGT(x.actual) + '</td><td class="n">' + res + "</td></tr>";
+      var mres = x.mkt == null ? "–" : SIGT(x.mkt) + (x.mkt_hit == null ? "" : x.mkt_hit ? ' <b class="hit" aria-label="' + esc(tt({ ko: "시장 적중", en: "Market right" })) + '">✓</b>' : ' <span class="miss" aria-label="' + esc(tt({ ko: "시장 빗나감", en: "Market missed" })) + '">✗</span>');
+      return "<tr><td>" + esc(x.date) + "</td><td>" + t(x.name) + "</td><td>" + SIGT(x.call) + (x.call_p ? ' <span class="lab">' + pct(x.call_p) + "</span>" : "") + "</td><td>" + mres + "</td><td>" + SIGT(x.actual) + '</td><td class="n">' + res + "</td></tr>";
     }).join("");
-    return head + (r.n ? '<p class="sub">' + t({ ko: r.n + "번 중 " + Math.round(r.hit * r.n) + "번 일치 (" + pct(r.hit) + ")", en: Math.round(r.hit * r.n) + " of " + r.n + " right (" + pct(r.hit) + ")" }) + "</p>" : "") +
-      '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "결정일", en: "Date" }) + "</th><th>" + t({ ko: "중앙은행", en: "Bank" }) + "</th><th>" + t({ ko: "우리 전망", en: "Our call" }) + "</th><th>" + t({ ko: "실제", en: "Actual" }) + '</th><th class="n">' + t({ ko: "결과", en: "Result" }) + "</th></tr></thead><tbody>" + tr + "</tbody></table></div>" +
+    return head + (r.n ? '<p class="sub">' + t({ ko: r.n + "번 중 " + Math.round(r.hit * r.n) + "번 일치 (" + pct(r.hit) + ")", en: Math.round(r.hit * r.n) + " of " + r.n + " right (" + pct(r.hit) + ")" }) + "</p>" : "") + vsLine(r) +
+      '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "결정일", en: "Date" }) + "</th><th>" + t({ ko: "중앙은행", en: "Bank" }) + "</th><th>" + t({ ko: "우리 전망", en: "Our call" }) + "</th><th>" + t({ ko: "시장 예상", en: "Market" }) + "</th><th>" + t({ ko: "실제", en: "Actual" }) + '</th><th class="n">' + t({ ko: "우리 결과", en: "Our result" }) + "</th></tr></thead><tbody>" + tr + "</tbody></table></div>" +
       '<p class="note">' + t({ ko: "미국은 다음 FOMC 확률 1위, 한국·유럽·일본·스위스는 적정금리 방향 신호를 결정 전날 기준으로 채점합니다. 이 나라들은 금리 통계가 월별이라 결과가 몇 주 늦게 확인될 수 있습니다.",
-        en: "US: the top next-FOMC outcome; Korea, euro area, Japan, Switzerland: the fair-rate signal, both as of the day before. Those rates are monthly statistics, so results can take a few weeks to confirm." }) + "</p>";
+        en: "US: the top next-FOMC outcome; Korea, euro area, Japan, Switzerland: the fair-rate signal, both as of the day before. Those rates are monthly statistics, so results can take a few weeks to confirm." }) + " " +
+      t({ ko: "시장 예상은 같은 날 시장 금리로 본 방향입니다(미국: 1개월 국채 − 실효 연방기금금리, 한국: 통안증권 91일물 − 기준금리 − 평소 차이 0.05%p, ±10bp 기준). 시장 자료를 모으기 시작한 2026년 12월 이후 결정부터 채점합니다.",
+        en: "The market column is the direction implied by market rates that same day (US: 1-month Treasury minus effective fed funds; Korea: 91-day MSB minus the base rate minus its usual 0.05pp gap; ±10bp threshold). Scored for decisions from December 2026, when we started collecting it." }) + "</p>";
   }
   // ---------- 관심 나라 고정 (이 기기에만 저장, 크롬 확장에선 알림·배지에도 씀) ----------
   var PINS = "fed-dash-pins";
@@ -1090,7 +1098,8 @@
       var last = r.items.filter(function (x) { return x.actual != null; })[0];
       return miniCard("record", { ko: "우리 전망 vs 실제 결과", en: "Our calls vs. actual decisions" },
         '<p class="mini-line">' + (done.length ? t({ ko: done.length + "번 중 " + hit + "번 일치", en: hit + " of " + done.length + " right" }) : t({ ko: "아직 채점할 결정이 없습니다", en: "No decisions scored yet" })) +
-        (last ? ' <span class="lab">· ' + t(last.name) + " " + mdS(last.date) + " " + chip(last.actual, false) + "</span>" : "") + "</p>");
+        (last ? ' <span class="lab">· ' + t(last.name) + " " + mdS(last.date) + " " + chip(last.actual, false) + "</span>" : "") + "</p>" +
+        (r.vs && r.vs.n ? '<p class="mini-line">' + t({ ko: "시장과 함께 채점: 우리 {a} · 시장 {b} (총 {n}번)", en: "Side by side: us {a} · market {b} ({n} total)" }, { n: r.vs.n, a: r.vs.ours, b: r.vs.mkt }) + "</p>" : ""));
     },
     releases: function () {
       var c = data.calendar;
@@ -1127,8 +1136,9 @@
   MINI.gap = function () {
     var g = data.gap;
     if (!g) return "";
-    return miniCard("gap", { ko: "우리 vs 시장", en: "Us vs. the market" }, '<p class="mini-line">' + gapHead(g) + "</p>" + gapRows(g), t({ ko: "다음 FOMC", en: "Next FOMC" }))
-      .replace('class="card mini', 'class="card mini gap-mini' + (g.level === "split" ? " is-split" : ""));
+    var k = data.gap_kr, split = g.level === "split" || (k && k.level === "split");
+    return miniCard("gap", { ko: "우리 vs 시장", en: "Us vs. the market" }, '<p class="mini-line">' + gapHead(g) + "</p>" + gapRows(g) + gapKrHtml(false), t({ ko: "다음 FOMC", en: "Next FOMC" }))
+      .replace('class="card mini', 'class="card mini gap-mini' + (split ? " is-split" : ""));
   };
   MINI.why = function () {
     var w = data.why;
@@ -1811,6 +1821,7 @@
     return '<section class="card hero home-hero"><button type="button" class="hh-link" data-tab="overview">' +
       '<span class="eyebrow">' + t({ ko: "다음 FOMC", en: "Next FOMC" }) + (nx ? " · " + calDate(nx) + ' <span class="hh-dd">' + ddayTxt(nx) + "</span>" : "") + "</span>" +
       '<span class="big"><b>' + t({ ko: UI.classes.ko[top], en: UI.classes.en[top] }) + " " + pct(o[top]) + "</b><span>" + t({ ko: "가능성이 가장 높아요", en: "most likely" }) + "</span></span>" +
+      '<span class="hh-conf c-' + confLabel(o[top]).k + '">' + t(confLabel(o[top]).t) + "</span>" +
       '<span class="hh-bar" aria-hidden="true">' + seg + "</span>" +
       '<span class="hh-leg">' + leg + "</span>" +
       '<span class="hh-foot"><span>' + t({ ko: "지금 목표범위 ", en: "Target now " }) + num(m.target_low, 2) + "–" + num(m.target_high, 2) + "%</span>" +
@@ -1853,6 +1864,7 @@
       t({ ko: "시장 예상은 1개월 국채 금리와 실효 연방기금금리의 차이로 본 근사치로, ±10bp를 넘으면 인상·인하 쪽으로 읽습니다.", en: "The market view is an approximation from the 1-month Treasury yield minus the effective fed funds rate; beyond ±10bp it reads as a hike or cut." }) +
       (f.phase === "before" ? " " + t({ ko: "발표는 미국 동부 오후 2시(한국 다음 날 새벽 4시)이고, 30분쯤 뒤 이 카드에서 바로 채점합니다.", en: "The decision comes at 2pm ET; this card scores it about 30 minutes later." }) : "") +
       (sinceTxt ? " " + sinceTxt : "") + "</p>" +
+      (moneyLine(after ? f.actual : f.call) ? '<p class="note money-line">' + moneyLine(after ? f.actual : f.call) + "</p>" : "") +
       '<div class="btn-row"><button type="button" class="share-btn" data-share="score" aria-haspopup="dialog">' + SHARE_ICON + t({ ko: "성적표 공유", en: "Share scorecard" }) + "</button>" + (diff ? '<button type="button" class="linkbtn" data-card="fomc">' + t({ ko: "성명서에서 바뀐 문장 보기", en: "What changed in the statement" }) + "</button>" : "") +
       '<button type="button" class="linkbtn" data-card="record">' + t({ ko: "전체 채점 기록", en: "Full scoring record" }) + "</button></div></section>";
   }
@@ -1860,6 +1872,30 @@
   function bpTxt(v) { return (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v) + "bp"; }
   function ppTxt(v) { return Math.abs(v) < 0.05 ? "±0%p" : (v > 0 ? "+" : "−") + num(Math.abs(v), 1) + "%p"; }
   function clsName(i) { return { ko: UI.classes.ko[i], en: UI.classes.en[i] }; }
+  function confLabel(p) {  // 확신도: 가장 높은 결과의 확률
+    return p >= 0.7 ? { k: "hi", t: { ko: "확신 높음", en: "High confidence" } } : p >= 0.55 ? { k: "mid", t: { ko: "확신 보통", en: "Moderate confidence" } }
+      : { k: "lo", t: { ko: "확신 낮음 · 결과가 갈릴 수 있어요", en: "Low confidence · could go either way" } };
+  }
+  function calibBin(p) {
+    var c = data.track && data.track.calib;
+    if (!c) return null;
+    return c.filter(function (b) { return p >= b.lo && p < b.hi + (b.hi >= 1 ? 1e-9 : 0); })[0] || null;
+  }
+  function calibLine(p) {
+    var b = calibBin(p);
+    if (!b) return "";
+    return t({ ko: "2011년 이후 이 모델이 {lo}~{hi}%라고 했을 때 실제로 일어난 비율은 {o}였어요 ({n}번).", en: "Since 2011, when this model said {lo}–{hi}%, it happened {o} of the time ({n} cases)." },
+      { lo: Math.round(b.lo * 100), hi: Math.round(b.hi * 100), o: pct(b.obs), n: b.n });
+  }
+  function moneyLine(sig) {  // 연준 결정 뒤 원/달러 과거 반응 (인상·인하만)
+    var m = data.money, r = m && (sig > 0 ? m.hike : sig < 0 ? m.cut : null);
+    if (!r || !r.n) return "";
+    var won = function (pc) { var w = Math.round(m.now * pc / 100); return (w > 0 ? "+" : w < 0 ? "−" : "±") + Math.abs(w); };
+    return t(sig > 0 ? { ko: "과거 연준이 인상한 다음 날 원/달러는 평균 {a}원({p}%) 움직였고, {n}번 중 {u}번 올랐어요. 5영업일 뒤 평균은 {b}원입니다.", en: "After past Fed hikes, USD/KRW moved {a} won ({p}%) the next day on average and rose {u} of {n} times; after 5 trading days the average was {b} won." }
+      : { ko: "과거 연준이 인하한 다음 날 원/달러는 평균 {a}원({p}%) 움직였고, {n}번 중 {u}번 올랐어요. 5영업일 뒤 평균은 {b}원입니다.", en: "After past Fed cuts, USD/KRW moved {a} won ({p}%) the next day on average and rose {u} of {n} times; after 5 trading days the average was {b} won." },
+      { a: won(r.d1), p: num(r.d1, 2, true), n: r.n, u: Math.round(r.up1 * r.n), b: won(r.d5) }) + " " +
+      t({ ko: "({s}년 이후 한국은행 일별 환율 기준)", en: "(Bank of Korea daily rates since {s})" }, { s: m.since.slice(0, 4) });
+  }
   function gapHead(g) {
     if (g.level === "split") {
       return t({ ko: "우리와 시장이 다르게 봐요", en: "We and the market disagree" }) +
@@ -1869,8 +1905,16 @@
     if (g.level === "less") return t({ ko: "같은 방향이지만, 시장이 우리보다 금리를 더 낮게 봐요", en: "Same direction, but the market expects lower rates than we do" });
     return t({ ko: "우리와 시장이 같은 방향이에요", en: "We and the market agree" });
   }
+  function gapKrHtml(full) {  // 한국은행: 우리 신호(적정금리 방향) vs 통안 91일물
+    var g = data.gap_kr;
+    if (!g) return "";
+    return '<div class="gap-kr' + (g.level === "split" ? " is-split" : "") + '"><div class="eyebrow">' + t({ ko: "한국은행 다음 결정", en: "Bank of Korea, next decision" }) + "</div>" +
+      '<p class="mini-line"><b>' + gapHead(g) + "</b></p>" + gapRows(g) +
+      (full ? '<p class="note">' + t({ ko: "우리 신호는 물가·고용으로 본 적정금리 방향입니다(확률이 아님). 시장 예상은 통안증권 91일물 금리 − 기준금리({b}%) − 평소 차이 0.05%p로 본 근사치({d} 기준)로, ±10bp를 넘으면 인상·인하 쪽으로 읽습니다. 2010년 이후 기준금리를 바꾸기 전날 이 값의 방향은 인상 20번 중 18번, 인하 16번 중 15번 맞았습니다.",
+        en: "Our signal is the fair-rate direction from inflation and jobs (not a probability). The market figure is the 91-day MSB yield minus the base rate ({b}%) minus its usual 0.05pp gap (as of {d}); beyond ±10bp it reads as a hike or cut. Since 2010, on the day before the base rate changed, this pointed the right way for 18 of 20 hikes and 15 of 16 cuts." }, { b: g.base != null ? num(g.base, 2) : "–", d: g.asof ? mdS(g.asof) : "–" }) + "</p>" : "") + "</div>";
+  }
   function gapRows(g) {  // 같은 눈금(bp) 위에 우리·시장 위치
-    var lim = Math.max(50, Math.ceil(Math.max(Math.abs(g.ours_bp), Math.abs(g.mkt_bp)) / 25) * 25);
+    var lim = Math.max(50, Math.ceil(Math.max(Math.abs(g.ours_bp || 0), Math.abs(g.mkt_bp)) / 25) * 25);
     var X = function (v) { return ((Math.max(-lim, Math.min(lim, v)) + lim) / (2 * lim)) * 100; };
     var row = function (lab, v, sub, cls) {
       return '<div class="gp-row"><span class="gp-l">' + t(lab) + '</span><span class="gp-plot"><span class="gp-mid"></span>' +
@@ -1879,14 +1923,15 @@
         '<span class="gp-v"><b>' + bpTxt(v) + "</b>" + (sub ? '<span class="lab">' + sub + "</span>" : "") + "</span></div>";
     };
     return '<div class="gp" role="img" aria-label="' + esc(tt({ ko: "우리 " + bpTxt(g.ours_bp) + ", 시장 " + bpTxt(g.mkt_bp), en: "Us " + bpTxt(g.ours_bp) + ", market " + bpTxt(g.mkt_bp) })) + '">' +
-      row({ ko: "우리 전망", en: "Our view" }, g.ours_bp, t(clsName(g.call + 1)) + " " + pct(g.p), "a") +
+      (g.ours_bp == null ? '<div class="gp-row"><span class="gp-l">' + t({ ko: "우리 신호", en: "Our signal" }) + '</span><span class="gp-plot"></span><span class="gp-v">' + chip(g.call, false) + '</span></div>'
+        : row({ ko: "우리 전망", en: "Our view" }, g.ours_bp, t(clsName(g.call + 1)) + " " + pct(g.p), "a")) +
       row({ ko: "시장 금리", en: "Market" }, g.mkt_bp, "", "b") +
       '<div class="gp-row gp-axis"><span class="gp-l"></span><span class="gp-plot"><span class="gp-tk" style="left:0;transform:none">' + t({ ko: "인하 쪽", en: "Cut side" }) + "</span>" +
       '<span class="gp-tk" style="left:50%">0</span><span class="gp-tk" style="left:100%;transform:translateX(-100%)">' + t({ ko: "인상 쪽", en: "Hike side" }) + '</span></span><span class="gp-v"></span></div></div>';
   }
   function gapSection() {
     var g = data.gap;
-    if (!g) return "";
+    if (!g) return data.gap_kr ? '<section class="card gap-card">' + gapKrHtml(true) + "</section>" : "";
     var ser = g.series || [];
     var chart = ser.length >= 3 ? '<h3 class="cal-h3">' + t({ ko: "지금까지의 흐름", en: "How it has moved" }) + "</h3>" +
       seriesSvg(ser.map(function (x) { return [x[0], x[1]]; }), { extra: [{ pts: ser.map(function (x) { return [x[0], x[2]]; }) }], names: [{ ko: "우리 전망", en: "Our view" }, { ko: "시장 금리", en: "Market" }],
@@ -1897,6 +1942,7 @@
       "<h2>" + gapHead(g) + "</h2>" + gapRows(g) + '<p class="note">' + since + "</p>" + chart +
       '<p class="note">' + t({ ko: "우리 전망은 인하·동결·인상 확률로 계산한 평균 변화(확률 × 0.25%p, 앞으로 약 2개월)입니다. 시장 금리는 1개월 국채 금리와 실효 연방기금금리의 차이로 본 근사치({d} 기준)입니다. 가리키는 방향이 다르면 '다르게 봐요'로 표시하고, 그날 알림을 한 번 보냅니다.",
         en: "Our view is the average move implied by our cut/hold/hike odds (odds × 0.25pp, roughly the next 2 months). The market figure approximates the 1-month Treasury yield minus the effective fed funds rate (as of {d}). When they point different ways we flag it and send one alert that day." }, { d: g.asof ? mdS(g.asof) : "–" }) + "</p>" +
+      gapKrHtml(true) +
       '<div class="btn-row"><button type="button" class="linkbtn" data-card="why">' + t({ ko: "왜 이렇게 봤나", en: "Why we see it this way" }) + '</button><button type="button" class="linkbtn" data-card="track">' + t({ ko: "우리 모델의 과거 성적", en: "Our model's past record" }) + "</button></div></section>";
   }
   function dvRows(items, lim) {  // 가운데 0에서 좌우로 뻗는 막대 (%p)
@@ -1925,6 +1971,8 @@
       var it = dr.items.map(function (x) { return { name: x.name, d: x.d[top] }; });
       if (dr.comm) it.push({ name: COMM_NAME, d: dr.comm[top] });
       it.sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
+      var cf = confLabel(w.p / 100), cl = calibLine(w.p / 100);
+      out = '<p class="conf-row"><span class="conf c-' + cf.k + '">' + t(cf.t) + "</span>" + (cl ? ' <span class="lab">' + cl + "</span>" : "") + "</p>" + out;
       out += '<h3 class="cal-h3">' + t({ ko: "지금 {c} 확률을 움직이는 요인", en: "What's moving the {c} odds now" }, { c: cn }) + "</h3>" +
         dvRows(it, Math.max.apply(null, it.map(function (x) { return Math.abs(x.d); }))) +
         '<p class="note">' + t({ ko: "각 요인을 평소(1983년 이후 평균) 수준으로 되돌렸을 때 {c} 확률이 얼마나 달라지는지입니다. +는 {c} 쪽으로 미는 요인입니다. 요인끼리 서로 영향을 주어 합계가 전체 확률과 꼭 같지는 않습니다. 연준 발언 반영 강도는 가정값입니다.",
@@ -1933,6 +1981,13 @@
     if (!out) return "";
     return '<section class="card why-card"><div class="eyebrow">' + t({ ko: "다음 FOMC · {c} {p}", en: "Next FOMC · {c} {p}" }, { c: cn, p: num(w.p, 0) + "%" }) + "</div><h2>" + t({ ko: "왜 이렇게 봤나", en: "Why we see it this way" }) + "</h2>" + out +
       '<div class="btn-row"><button type="button" class="linkbtn" data-tab="overview">' + t({ ko: "지표 전체 보기", en: "See all indicators" }) + '</button><button type="button" class="linkbtn" data-card="gap">' + t({ ko: "시장과 비교", en: "Compare with the market" }) + "</button></div></section>";
+  }
+  function calibHtml(c) {  // 확률이 말한 만큼 실제로 일어났나
+    if (!c || !c.length) return "";
+    return '<h3 class="cal-h3">' + t({ ko: "확률이 말한 만큼 일어났나", en: "Did things happen as often as the odds said?" }) + "</h3>" +
+      '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "모델이 말한 확률", en: "Model said" }) + '</th><th class="n">' + t({ ko: "실제로 일어난 비율", en: "Actually happened" }) + '</th><th class="n">' + t({ ko: "경우", en: "Cases" }) + "</th></tr></thead><tbody>" +
+      c.map(function (b) { return "<tr><td>" + Math.round(b.lo * 100) + "–" + Math.round(b.hi * 100) + '%</td><td class="n"><b>' + pct(b.obs) + '</b></td><td class="n">' + b.n + "</td></tr>"; }).join("") +
+      "</tbody></table></div>" + '<p class="note">' + t({ ko: "인하·동결·인상 세 결과의 확률을 모두 모아 구간별로 셌습니다(2011년 이후, 경제 데이터 모델 기준). 두 열이 비슷할수록 확률을 믿을 만합니다.", en: "All three outcomes' odds pooled and binned (2011 onward, economic-data model). The closer the two columns, the more the odds can be trusted." }) + "</p>";
   }
   function trackSection() {
     var k = data.track;
@@ -1951,7 +2006,7 @@
       row({ ko: "인하를 미리 맞힘", en: "Cuts called in advance" }, k.model.cut_hit, k.market.cut_hit, f) +
       row({ ko: "전체 방향 맞힘", en: "Direction right overall" }, k.model.accuracy, k.market.accuracy, f) +
       row({ ko: "확률 오차 (Brier, 낮을수록 좋음)", en: "Probability error (Brier, lower is better)" }, k.model.brier, k.market.brier, b, true) +
-      "</tbody></table></div>" +
+      "</tbody></table></div>" + calibHtml(k.calib) +
       '<p class="note">' + t({ ko: "다시 채점한 결과입니다. 매년 초 그때까지 알 수 있던 결과로만 다시 학습해 그해를 예측했고, {a}년 이후는 요인을 고를 때 쓰지 않은 구간입니다. 실제로 그때 이 앱이 낸 전망은 아니며, 과거 성적이 앞으로를 보장하지 않습니다.", en: "These are re-scored results: each January the model was refit using only outcomes known by then, and {a} onward was not used to choose its factors. They are not forecasts this app actually published, and past results don't guarantee future ones." }, { a: yr(k.from) }) + " " +
       t({ ko: "대부분의 달이 '동결'이라 전체 방향은 시장 금리만 본 모델이 비슷하거나 조금 높습니다. 우리 모델의 강점은 금리가 움직이는 때를 미리 잡는 데 있습니다.", en: "Most months are holds, so on overall direction the market-only model is about even or slightly ahead. Our edge is catching the moves." }) + " " +
       t({ ko: "{a}년부터 보면 인상을 미리 맞힌 비율은 {x} 대 {y}입니다.", en: "From {a}, hikes called in advance: {x} vs. {y}." }, { a: yr(k.full_from), x: f(k.full_model.hike_hit), y: f(k.full_market.hike_hit) }) + "</p>" +
