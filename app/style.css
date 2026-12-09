@@ -1027,3 +1027,39 @@ td.weak { color: var(--danger); font-weight: 600; }
 .tour p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink); }
 .tour-step { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
 .tour-btns { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+
+/* 우리 vs 시장 · 왜 이렇게 봤나 (insight.py) */
+.gp { display: grid; gap: 8px; margin: 12px 0 4px; }
+.gp-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 76px; align-items: center; gap: 10px; }
+.gp-l { font-size: 13px; color: var(--ink-2); }
+.gp-plot { position: relative; height: 14px; }
+.gp-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--base); }
+.gp-bar { position: absolute; top: 5px; height: 4px; border-radius: 2px; opacity: .45; }
+.gp-dot { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--card); }
+.gp-bar.a, .gp-dot.a { background: var(--ln-a); }
+.gp-bar.b, .gp-dot.b { background: var(--ln-b); }
+.gp-v { display: flex; flex-direction: column; font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
+.gp-v .lab { font-size: 11.5px; }
+.gp-axis .gp-plot { height: 16px; }
+.gp-tk { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.gap-card.is-split, .gap-mini.is-split { border-left: 4px solid var(--ln-b); }
+.dv { display: grid; gap: 8px; margin: 8px 0; }
+.dv-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 64px; align-items: center; gap: 10px; }
+.dv-l { font-size: 13px; color: var(--ink-2); min-width: 0; }
+.dv-plot { position: relative; height: 12px; }
+.dv-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--base); }
+.dv-bar { position: absolute; top: 2px; height: 8px; border-radius: 4px; }
+.dv-bar.up { background: var(--ln-a); }
+.dv-bar.down { background: var(--ln-b); }
+.dv-v { font-size: 13.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.why-big { margin: 6px 0 4px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.why-big b { font-size: 20px; }
+.why-sub { margin: 10px 0 0; font-size: 13px; }
+@media (max-width: 420px) { .gp-row { grid-template-columns: 60px minmax(0, 1fr) 66px; gap: 8px; } .dv-row { grid-template-columns: minmax(0, 108px) minmax(0, 1fr) 56px; gap: 8px; } }
+.share-card .sc-score { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; font-size: 24px; line-height: 1.4; }
+.share-card .sc-score li { padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+.share-card .sc-score li:last-child { border-bottom: 0; color: #c7d3e8; font-size: 19px; }
+.share-card .sc-big { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 6px 0 10px; }
+.share-card:has(.sc-big) .sc-foot { margin-top: auto; }
+.share-card:has(.sc-big) { align-content: stretch; grid-template-rows: auto auto auto 1fr auto; }
+.share-card .sc-score { align-content: start; }
