@@ -587,7 +587,7 @@
     }).join("");
     return '<section class="card"><h2>' + t({ ko: "다음 금리 결정", en: "Next rate decisions" }) + "</h2>" +
       '<p class="sub">' + t({ ko: "중앙은행이 공식 발표한 일정입니다. 날짜는 각 나라 현지 발표일이고, D-day는 오늘 날짜로 셉니다.", en: "Official schedules. Dates are local announcement days; D-day counts from today." }) + "</p>" +
-      '<ul class="cal">' + items + "</ul>" + recordHtml(c.record) + "</section>";
+      '<ul class="cal">' + items + "</ul>" + icsBtn() + recordHtml(c.record) + "</section>";
   }
   function releaseSection() {
     var c = data.calendar;
@@ -609,7 +609,7 @@
     return '<section class="card"><h2>' + t({ ko: "미국 주요 지표 발표", en: "Key US data releases" }) + "</h2>" +
       '<p class="sub">' + t({ ko: "연준 결정에 가장 큰 영향을 주는 발표입니다. 미국 동부 오전 8시 30분(한국 밤 10시 30분, 미국 서머타임 땐 9시 30분)에 나옵니다. 발표 다음 날 아침 업데이트에 반영되고, 오늘의 3줄 요약에서 전망이 어떻게 바뀌었는지 볼 수 있습니다.",
         en: "The releases that move Fed decisions most, out at 8:30am ET. They're reflected in the next morning's update; the three-line brief shows how the outlook moved." }) + "</p>" +
-      '<ul class="cal">' + items + "</ul>" +
+      '<ul class="cal">' + items + "</ul>" + icsBtn() +
       '<p class="note">' + t({ ko: "일정 출처: 미국 노동통계국(CPI·고용), 경제분석국(PCE, 12월분 이후는 아직 미공지). 시장 예상치는 유료 자료라 넣지 않았습니다.",
         en: "Schedules: BLS (CPI, jobs) and BEA (PCE; later dates not yet announced). Market consensus is paid data, so it isn't shown." }) + "</p></section>";
   }
@@ -618,6 +618,14 @@
     return ws.map(function (w) {
       return w[0] === "=" ? esc(w[1]) : w[0] === "-" ? '<del class="sd-del">' + esc(w[1]) + "</del>" : '<ins class="sd-add">' + esc(w[1]) + "</ins>";
     }).join(" ");
+  }
+  // 규칙으로 만든 한국어 요약 (statement_diff.summarize). dir: +1 인상 쪽, −1 인하 쪽, 0 표시 안 함
+  function fomcSummary(d, n) {
+    if (!d.summary || !d.summary.length) return "";
+    return '<ul class="sd-sum">' + d.summary.slice(0, n).map(function (s) {
+      var tag = s.dir > 0 ? '<span class="sd-dir sd-up">' + t({ ko: "인상 쪽(매파)", en: "Hawkish" }) + "</span>" : s.dir < 0 ? '<span class="sd-dir sd-down">' + t({ ko: "인하 쪽(비둘기)", en: "Dovish" }) + "</span>" : "";
+      return "<li>" + esc(word(s, root.lang)) + tag + "</li>";
+    }).join("") + "</ul>";
   }
   function fomcDiffSection() {
     var d = data.fomc_diff;
@@ -629,8 +637,13 @@
       return '<li class="sd-same"><p>' + esc(x.text) + "</p></li>";
     };
     var changed = d.items.filter(function (x) { return x.op !== "same"; });
+    var sum = fomcSummary(d, 6);
     return '<section class="card"><div class="eyebrow">' + t({ ko: "FOMC 성명서", en: "FOMC statement" }) + " · " + mdS(d.date) + " vs " + mdS(d.prev_date) + "</div>" +
       "<h2>" + t({ ko: "연준 성명서에서 바뀐 문장", en: "What changed in the Fed statement" }) + "</h2>" +
+      (sum ? '<h3 class="cal-h3">' + t({ ko: "한눈에 보기", en: "At a glance" }) + "</h3>" + sum +
+        '<p class="note">' + t({ ko: "정해진 규칙으로 뽑은 요약입니다. 금리 결정·표결은 성명서에서 그대로 읽고, 매파·비둘기 표시는 바뀐 단어로만 판단해 문맥을 놓칠 수 있습니다. 정확한 뜻은 아래 원문을 확인하세요.",
+          en: "A rule-based summary. The decision and vote are read straight from the statement; hawkish/dovish marks come from the changed words alone and can miss context. Check the original below." }) + "</p>" +
+        '<h3 class="cal-h3">' + t({ ko: "원문에서 바뀐 부분", en: "Changes in the original" }) + "</h3>" : "") +
       '<p class="sub">' + t({ ko: "가장 최근 성명서를 바로 전 성명서와 비교했습니다. 줄 그은 말은 빠진 말, 파란 바탕은 새로 들어간 말입니다. 성명서는 영어 원문 그대로 보여 줍니다.",
         en: "The latest statement compared with the one before. Struck-through words were removed; words on a blue background are new. The statement is shown in the original English." }) + "</p>" +
       '<p class="mini-line">' + t({ ko: "수정 " + d.n_chg + " · 추가 " + d.n_add + " · 삭제 " + d.n_del, en: d.n_chg + " changed · " + d.n_add + " added · " + d.n_del + " removed" }) + "</p>" +
@@ -1131,7 +1144,7 @@
     var first = d.items.filter(function (x) { return x.op === "chg"; })[0];
     return miniCard("fomc", { ko: "연준 성명서 변화", en: "Fed statement changes" },
       '<p class="mini-line">' + t({ ko: "수정 " + d.n_chg + " · 추가 " + d.n_add + " · 삭제 " + d.n_del, en: d.n_chg + " changed · " + d.n_add + " added · " + d.n_del + " removed" }) + "</p>" +
-      (first ? '<p class="mini-quote" lang="en">' + fomcWords(first.words) + "</p>" : ""), mdS(d.date) + " vs " + mdS(d.prev_date));
+      (fomcSummary(d, 2) || (first ? '<p class="mini-quote" lang="en">' + fomcWords(first.words) + "</p>" : "")), mdS(d.date) + " vs " + mdS(d.prev_date));
   };
   MINI.gap = function () {
     var g = data.gap;
@@ -1457,17 +1470,19 @@
   function rateReactHtml(rr) {
     if (!rr || !rr.items) return "";
     var f = function (v, u) { return v == null ? "–" : num(v, u === "bp" ? 1 : 2, true) + u; };
-    var rows = ["y2", "y10", "usd"].map(function (k) {
+    var rows = ["y2", "y10", "usd", "kospi"].map(function (k) {
       var x = rr.items[k];
       if (!x) return "";
       var c = function (s) { return s ? '<td class="n">' + f(s.d1, x.unit) + '</td><td class="n">' + f(s.d5, x.unit) + ' <span class="lab">(' + s.n + ")</span></td>" : '<td class="n">–</td><td class="n">–</td>'; };
       return "<tr><td>" + t(rr.names[k]) + "</td>" + c(x.hike) + c(x.cut) + "</tr>";
     }).join("");
-    return '<section class="card"><h2>' + t({ ko: "금리 결정일, 국채와 달러는 어떻게 움직였나", en: "How Treasuries and the dollar moved on Fed decision days" }) + "</h2>" +
+    return '<section class="card"><h2>' + t({ ko: "금리 결정일, 국채·달러·코스피는 어떻게 움직였나", en: "How Treasuries, the dollar and KOSPI moved on Fed decision days" }) + "</h2>" +
       '<p class="sub">' + t(rr.note) + "</p>" +
       '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">' + t({ ko: "인상 당일", en: "Hike: day" }) + '</th><th class="n">' + t({ ko: "인상 5일 뒤", en: "Hike: +5d" }) + '</th><th class="n">' + t({ ko: "인하 당일", en: "Cut: day" }) + '</th><th class="n">' + t({ ko: "인하 5일 뒤", en: "Cut: +5d" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
       '<p class="note">' + t({ ko: "괄호 = 사례 수. 평균값이며 결정이 시장 예상과 같았는지에 따라 크게 다릅니다. CPI·고용 발표일 반응은 과거 발표 날짜 자료를 모으는 중이라 이후에 추가합니다.",
-          en: "Brackets = number of cases. Averages; moves depend heavily on whether the decision was expected. CPI and jobs-day reactions will be added once past release dates are collected." }) + "</p></section>";
+          en: "Brackets = number of cases. Averages; moves depend heavily on whether the decision was expected. CPI and jobs-day reactions will be added once past release dates are collected." }) + "</p>" +
+      (rr.items.kospi ? '<p class="note">' + t({ ko: "코스피는 연준 발표(한국 시각 새벽) 전날 서울 종가 대비 발표 뒤 첫 서울 장 종가와 5영업일 뒤 변화(%)입니다. 출처: 한국은행 ECOS, 코스피 © 한국거래소",
+        en: "KOSPI: change (%) from the Seoul close before the Fed announcement (early morning in Korea) to the first Seoul close after it, and five trading days later. Source: Bank of Korea ECOS; KOSPI © Korea Exchange" }) + "</p>" : "") + "</section>";
   }
 
   // ---- 금리 경로 비교: 연준 점도표 vs 시장 vs 우리 모델 (fed_model/investor.py paths) ----
@@ -1740,7 +1755,58 @@
   app.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-csv]");
     if (b) csvDownload(b.dataset.csv);
+    if (e.target.closest && e.target.closest("[data-ics]")) icsDownload();
   });
+  // ---- 내 캘린더에 추가: 앞으로의 금리 결정·미국 지표 발표일을 하루 종일 일정(.ics)으로 ----
+  function icsEvents() {
+    var c = data.calendar || {}, out = [];
+    (c.banks || []).forEach(function (b) {
+      b.next.forEach(function (n) {
+        if (n.approx === "month" || n.approx === "by" || dday(n.d) < 0) return;  // 날짜가 정해지지 않은 일정은 넣지 않는다
+        out.push({ id: b.key + "-" + n.d, d: n.d, name: tt(b.name) + " " + tt({ ko: "금리 결정", en: "rate decision" }) + (n.approx === "est" ? tt({ ko: " (예정)", en: " (est.)" }) : ""),
+                   note: b.note ? tt(b.note) : "", src: b.source });
+      });
+    });
+    (c.releases || []).forEach(function (r) {
+      r.next.forEach(function (d) { if (dday(d) >= 0) out.push({ id: r.key + "-" + d, d: d, name: tt(r.name) + " " + tt({ ko: "발표", en: "release" }), note: "", src: r.source }); });
+    });
+    return out.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+  }
+  function icsText(evs, stamp) {
+    var esc2 = function (s) { return String(s || "").replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n"); };
+    var next = function (d) { var x = ymd(d); x.setDate(x.getDate() + 1); return x.getFullYear() + String(x.getMonth() + 1).padStart(2, "0") + String(x.getDate()).padStart(2, "0"); };
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fed Rate Outlook//KO", "CALSCALE:GREGORIAN", "X-WR-CALNAME:" + esc2(tt({ ko: "금리 결정·지표 발표", en: "Rate decisions and releases" }))];
+    evs.forEach(function (e) {
+      lines.push("BEGIN:VEVENT", "UID:" + e.id + "@fed-rate-outlook", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + e.d.replace(/-/g, ""), "DTEND;VALUE=DATE:" + next(e.d),
+        "SUMMARY:" + esc2(e.name), "DESCRIPTION:" + esc2([e.note, e.src].filter(Boolean).join("\n")), "TRANSP:TRANSPARENT", "END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    var enc = new TextEncoder(), fold = function (l) {  // 규격: 한 줄 75바이트 이하, 이어지는 줄은 공백으로 시작
+      var out = [], cur = "", n = 0;
+      Array.from(l).forEach(function (ch) {
+        var b = enc.encode(ch).length;
+        if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ""; n = 0; }
+        cur += ch; n += b;
+      });
+      return out.concat(cur).join("\r\n ");
+    };
+    return lines.map(fold).join("\r\n") + "\r\n";
+  }
+  function icsDownload() {
+    var evs = icsEvents();
+    if (!evs.length) return;
+    var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([icsText(evs, stamp)], { type: "text/calendar;charset=utf-8" }));
+    a.download = "rate-calendar_" + data.meta.generated + ".ics";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function icsBtn() {
+    return '<div class="btn-row"><button type="button" class="linkbtn" data-ics="1">' + t({ ko: "내 캘린더에 추가 (.ics)", en: "Add to my calendar (.ics)" }) + "</button></div>" +
+      '<p class="note">' + t({ ko: "앞으로 날짜가 정해진 금리 결정과 미국 지표 발표를 하루 종일 일정으로 받습니다. 받은 파일을 열면 휴대폰·컴퓨터 캘린더에 들어가고, 일정이 바뀌면 다시 받아야 합니다.",
+        en: "Downloads upcoming rate decisions and US releases with fixed dates as all-day events. Open the file to add them to your phone or computer calendar; download again if schedules change." }) + "</p>";
+  }
 
   // ---- 한국 투자자용: 한국 금리와 한미 금리차 (무료) · 원/달러와 금리차 · 한국은행 결정일 반응 (PRO) ----
   MINI.krrates = function () {
@@ -1793,16 +1859,16 @@
   function bokReactHtml(rr) {
     if (!rr || !rr.items) return "";
     var f = function (v, u) { return v == null ? "–" : num(v, u === "bp" ? 1 : 2, true) + u; };
-    var rows = ["krw", "k3", "k10"].map(function (k) {
+    var rows = ["krw", "k3", "k10", "kospi"].map(function (k) {
       var x = rr.items[k];
       if (!x) return "";
       var c = function (s) { return s ? '<td class="n">' + f(s.d1, x.unit) + '</td><td class="n">' + f(s.d5, x.unit) + ' <span class="lab">(' + s.n + ")</span></td>" : '<td class="n">–</td><td class="n">–</td>'; };
       return "<tr><td>" + t(rr.names[k]) + "</td>" + c(x.hike) + c(x.cut) + "</tr>";
     }).join("");
-    return '<section class="card"><h2>' + t({ ko: "한국은행 결정일, 원화와 국고채는 어떻게 움직였나", en: "How the won and KTBs moved on Bank of Korea decision days" }) + '</h2><p class="sub">' + t(rr.note) + "</p>" +
+    return '<section class="card"><h2>' + t({ ko: "한국은행 결정일, 원화·국고채·코스피는 어떻게 움직였나", en: "How the won, KTBs and KOSPI moved on Bank of Korea decision days" }) + '</h2><p class="sub">' + t(rr.note) + "</p>" +
       '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">' + t({ ko: "인상 당일", en: "Hike: day" }) + '</th><th class="n">' + t({ ko: "인상 5일 뒤", en: "Hike: +5d" }) + '</th><th class="n">' + t({ ko: "인하 당일", en: "Cut: day" }) + '</th><th class="n">' + t({ ko: "인하 5일 뒤", en: "Cut: +5d" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
       '<p class="note">' + t({ ko: "괄호 = 사례 수. " + (rr.since || "").slice(0, 4) + "년 이후 기준금리 변경 " + rr.n_events + "번. 평균값이며 결정이 예상과 같았는지에 따라 크게 다릅니다. 출처: 한국은행 ECOS 일별 자료",
-        en: "Brackets = cases. " + rr.n_events + " rate changes since " + (rr.since || "").slice(0, 4) + ". Averages; moves depend on whether the decision was expected. Source: Bank of Korea ECOS daily data" }) + "</p></section>";
+        en: "Brackets = cases. " + rr.n_events + " rate changes since " + (rr.since || "").slice(0, 4) + ". Averages; moves depend on whether the decision was expected. Source: Bank of Korea ECOS daily data" }) + (rr.items.kospi ? t({ ko: " · 코스피 © 한국거래소", en: " · KOSPI © Korea Exchange" }) : "") + "</p></section>";
   }
 
   // ---------- 첫 화면 맨 위: 다음 FOMC 한눈에 + 나라별 금리 띠 (앱의 핵심을 첫 화면에서 바로) ----------
@@ -1826,6 +1892,92 @@
       '<span class="hh-leg">' + leg + "</span>" +
       '<span class="hh-foot"><span>' + t({ ko: "지금 목표범위 ", en: "Target now " }) + num(m.target_low, 2) + "–" + num(m.target_high, 2) + "%</span>" +
       '<span class="hh-go">' + t({ ko: "근거 보기", en: "Why" }) + ' <span aria-hidden="true">›</span></span></span></button></section>';
+  }
+  // ---------- FOMC 예상 투표: 나 vs 앱 vs 시장 (supabase/poll.sql) ----------
+  var poll = { date: null, mine: null, past: null, counts: null, busy: false, msg: null };
+  function pollOpen(d) { var p = d.split("-"); return Date.now() < Date.UTC(+p[0], +p[1] - 1, +p[2], 18); }  // 서버와 같은 마감: 결정일 18:00 UTC
+  function pollLoad(d) {
+    var key = d + (auth.session ? "+" : "-");  // 로그인하면 내 표를 다시 읽는다
+    if (poll.key === key || !serverOn()) return;
+    poll = { key: key, date: d, mine: null, past: null, counts: null, busy: false, msg: null };
+    var done = function () { if (poll.date === d && data) render(); };
+    sbFetch("/rest/v1/rpc/fomc_vote_counts", { method: "POST", body: { m: d } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) { if (rows && poll.date === d) { poll.counts = {}; rows.forEach(function (x) { poll.counts[x.pick] = x.n; }); done(); } }, function () {});
+    freshToken().then(function (tok) {
+      if (!tok) return;
+      return sbFetch("/rest/v1/fomc_votes?select=meeting,pick&order=meeting.desc&limit=40", { token: tok })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (!rows || poll.date !== d) return;
+          poll.past = rows;
+          rows.forEach(function (x) { if (x.meeting === d) poll.mine = x.pick; });
+          done();
+        });
+    }).catch(function () {});
+  }
+  function pollVote(pick) {
+    if (poll.busy || !poll.date) return;
+    var d = poll.date, before = poll.mine;
+    poll.busy = true; poll.msg = null; poll.mine = pick; render();
+    freshToken().then(function (tok) {
+      if (!tok) throw new Error("signed out");
+      return sbFetch("/rest/v1/fomc_votes", { method: "POST", token: tok, prefer: "resolution=merge-duplicates",
+        body: { user_id: jwtSub(tok), meeting: d, pick: pick, updated_at: new Date().toISOString() } });
+    }).then(function (r) {
+      if (!r.ok) throw new Error(String(r.status));
+      if (poll.counts) { if (before != null) poll.counts[before] = Math.max(0, (poll.counts[before] || 1) - 1); poll.counts[pick] = (poll.counts[pick] || 0) + 1; }
+      poll.past = (poll.past || []).filter(function (x) { return x.meeting !== d; }).concat([{ meeting: d, pick: pick }]);
+    }, function (e) {
+      poll.mine = before;
+      poll.msg = String(e.message) === "404" ? { ko: "서버 설정이 아직 끝나지 않았습니다 (관리자: supabase/poll.sql).", en: "Server setup isn't finished yet (admin: supabase/poll.sql)." }
+        : !pollOpen(d) ? { ko: "투표가 마감됐습니다.", en: "Voting has closed." } : { ko: "저장하지 못했습니다. 잠시 뒤 다시 시도하세요.", en: "Couldn't save. Try again shortly." };
+    }).then(function () { poll.busy = false; render(); });
+  }
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-vote]");
+    if (b) pollVote(+b.dataset.vote);
+  });
+  // 내 누적 성적: 내가 고른 결정 중 결과가 나온 것만, 같은 결정에서 앱·시장과 나란히
+  function pollRecord() {
+    var items = ((data.calendar || {}).record || {}).items || [], mine = {};
+    (poll.past || []).forEach(function (x) { mine[x.meeting] = x.pick; });
+    var r = { n: 0, me: 0, app: 0, mkt: 0, mktN: 0 };
+    items.forEach(function (x) {
+      if (x.bank !== "us" || x.actual == null || mine[x.date] == null) return;
+      r.n++; r.me += mine[x.date] === x.actual ? 1 : 0; r.app += x.hit ? 1 : 0;
+      if (x.mkt_hit != null) { r.mktN++; r.mkt += x.mkt_hit ? 1 : 0; }
+    });
+    return r;
+  }
+  function pollHtml(f, after) {
+    if (!serverOn()) return "";
+    pollLoad(f.date);
+    var open = !after && pollOpen(f.date), c = poll.counts, total = c ? (c[-1] || 0) + (c[0] || 0) + (c[1] || 0) : 0;
+    var head = '<h3 class="cal-h3">' + t({ ko: "나의 예상", en: "Your call" }) + "</h3>";
+    var crowd = total ? '<p class="note">' + t({ ko: "참여 {n}명", en: "{n} votes" }, { n: total }) + " · " +
+      [-1, 0, 1].map(function (k) { return t(clsName(k + 1)) + " " + Math.round((c[k] || 0) / total * 100) + "%"; }).join(" · ") + "</p>" : "";
+    var body;
+    if (!auth.session) {
+      body = '<p class="note">' + t(open ? { ko: "로그인하면 발표 전에 인하·동결·인상 중 하나를 골라 앱·시장과 성적을 겨룰 수 있습니다.", en: "Sign in to pick cut, hold or hike before the decision and compare your record with the app and the market." }
+        : { ko: "로그인하면 다음 결정부터 예상을 남길 수 있습니다.", en: "Sign in to make a call from the next decision." }) + "</p>" +
+        (window.FED_GATE ? "" : '<div class="btn-row"><button type="button" class="linkbtn" data-tab="pro">' + t({ ko: "로그인", en: "Sign in" }) + "</button></div>");
+    } else if (open) {
+      body = '<div class="btn-row vote-row" role="group" aria-label="' + esc(tt({ ko: "나의 예상", en: "Your call" })) + '">' + [-1, 0, 1].map(function (k) {
+        return '<button type="button" class="vote-btn" data-vote="' + k + '" aria-pressed="' + (poll.mine === k) + '"' + (poll.busy ? " disabled" : "") + ">" + t(clsName(k + 1)) + "</button>";
+      }).join("") + "</div>" +
+        '<p class="note">' + t(poll.mine == null ? { ko: "발표 전까지 고르고 바꿀 수 있습니다 (한국 시각 결정일 다음 날 새벽 3시 마감).", en: "Pick or change until the decision (closes 18:00 UTC on decision day)." }
+          : { ko: "저장됐습니다. 발표 전까지 바꿀 수 있습니다.", en: "Saved. You can change it until the decision." }) + "</p>";
+    } else {
+      var hit = after && poll.mine != null ? poll.mine === f.actual : null;
+      body = '<p class="mini-line">' + (poll.mine == null ? t({ ko: "이번에는 고르지 않았습니다.", en: "You didn't make a call this time." })
+        : t({ ko: "내 예상: ", en: "Your call: " }) + chip(poll.mine, false) + (hit == null ? "" : hit ? ' <b class="hit">' + t({ ko: "적중", en: "Right" }) + "</b>" : ' <span class="miss">' + t({ ko: "빗나감", en: "Missed" }) + "</span>")) + "</p>";
+    }
+    var r = poll.past ? pollRecord() : null;
+    var rec = r && r.n ? '<p class="note">' + t({ ko: "내 누적 {n}번: 나 {a}번 · 앱 {b}번", en: "Your {n} scored calls: you {a}, app {b}" }, { n: r.n, a: r.me, b: r.app }) +
+      (r.mktN ? t({ ko: " · 시장 {c}/{d}번 적중", en: " · market {c}/{d}" }, { c: r.mkt, d: r.mktN }) : t({ ko: " 적중", en: " right" })) + "</p>" : "";
+    var msg = poll.msg ? '<p class="note warn">' + t(poll.msg) + "</p>" : "";
+    return '<div class="fs-poll">' + head + body + msg + crowd + rec + "</div>";
   }
   // ---------- FOMC 성적표: 결정 전(7일 안)엔 우리·시장 예상, 결정 뒤(10일)엔 실제 결과와 채점 (meetings.fomc_score) ----------
   function fomcScore() {
@@ -1859,6 +2011,7 @@
       (f.phase === "before" ? ' <span class="hh-dd">' + ddayTxt({ d: f.date }) + "</span>" : "") + "</div>" +
       "<h2>" + head + "</h2>" +
       '<div class="fs-grid">' + cells + "</div>" +
+      pollHtml(f, after) +
       '<p class="note">' + (f.phase === "before" ? t({ ko: "우리 전망과 시장 예상은 {d} 기준이며 매일 바뀝니다.", en: "Our call and the market view are as of {d} and change daily." }, { d: mdS(f.call_from) })
         : t({ ko: "우리 전망과 시장 예상은 결정 전 마지막 업데이트({d}) 기준입니다.", en: "Our call and the market view are from the last update before the decision ({d})." }, { d: mdS(f.call_from) })) + " " +
       t({ ko: "시장 예상은 1개월 국채 금리와 실효 연방기금금리의 차이로 본 근사치로, ±10bp를 넘으면 인상·인하 쪽으로 읽습니다.", en: "The market view is an approximation from the 1-month Treasury yield minus the effective fed funds rate; beyond ±10bp it reads as a hike or cut." }) +
@@ -4208,12 +4361,96 @@
     initCharts(app);
     mountPx(app);
     if (view.tab === "calc") calcUpdate();
+    termify(app);
     // 탭이 화면 밖에 있으면 탭 줄을 옆으로 밀어 선택된 탭이 보이게 한다
     var selTab = app.querySelector('nav.tabs [aria-selected="true"]'), nav = app.querySelector("nav.tabs");
     if (selTab && nav && (selTab.offsetLeft + selTab.offsetWidth > nav.scrollLeft + nav.clientWidth || selTab.offsetLeft < nav.scrollLeft))
       nav.scrollLeft = selTab.offsetLeft - 16;
     tourMaybe();
   }
+
+  // ---------- 용어 풀이: 어려운 말을 누르면 한 줄 설명 (카드마다 처음 나온 곳 하나만 표시) ----------
+  var TERMS = [
+    ["bp", ["bp"], ["bp"], { ko: "베이시스포인트. 0.01%p예요. 25bp = 0.25%p.", en: "Basis point: 0.01 percentage point. 25bp = 0.25pp." }],
+    ["fomc", ["FOMC"], ["FOMC"], { ko: "연준이 금리를 정하는 회의(연방공개시장위원회). 1년에 8번 열려요.", en: "The Fed's rate-setting meeting (Federal Open Market Committee), held eight times a year." }],
+    ["hawk", ["매파"], ["hawkish", "Hawkish"], { ko: "물가를 잡으려고 금리를 올리거나 높게 두자는 쪽이에요.", en: "Leaning toward raising rates or keeping them high to fight inflation." }],
+    ["dove", ["비둘기"], ["dovish", "Dovish"], { ko: "경기와 고용을 받치려고 금리를 내리거나 낮게 두자는 쪽이에요.", en: "Leaning toward cutting rates or keeping them low to support growth and jobs." }],
+    ["dots", ["점도표"], ["dot plot", "Fed dots"], { ko: "연준 위원들이 앞으로 알맞다고 보는 금리를 점으로 찍은 표예요. 1년에 4번 나와요.", en: "Each Fed official's view of the right rate path, shown as dots. Published four times a year." }],
+    ["effr", ["실효 연방기금금리"], ["effective fed funds"], { ko: "은행끼리 하룻밤 돈을 빌릴 때 실제로 붙은 평균 금리예요. 연준 목표범위 안에서 움직여요.", en: "The average rate banks actually pay to borrow overnight; it moves within the Fed's target range." }],
+    ["curve", ["수익률 곡선"], ["yield curve"], { ko: "만기별 국채 금리를 이은 선이에요. 짧은 금리가 긴 금리보다 높아지면(역전) 경기침체 신호로 봐요.", en: "Treasury yields across maturities. When short rates top long rates (inversion), it's read as a recession signal." }],
+    ["sahm", ["샴 규칙"], ["Sahm rule"], { ko: "실업률 3개월 평균이 최근 1년 최저보다 0.5%p 넘게 오르면 경기침체가 시작됐다고 보는 규칙이에요.", en: "A recession signal: the 3-month average unemployment rate rises 0.5pp or more above its low of the past year." }],
+    ["tp", ["기간 프리미엄"], ["term premium"], { ko: "돈을 오래 묶어 두는 위험에 대한 추가 보상이에요. 장기 금리에 섞여 있어요.", en: "Extra pay for locking money up longer; it's built into long-term yields." }],
+    ["5y5y", ["5y5y"], ["5y5y"], { ko: "5년 뒤부터 5년 동안의 예상 물가상승률이에요. 장기 물가 기대를 볼 때 써요.", en: "Expected inflation over the five years starting five years from now; a gauge of long-run expectations." }],
+    ["infexp", ["기대인플레"], ["inflation expectations", "Inflation expectations"], { ko: "사람들과 시장이 예상하는 앞으로의 물가상승률이에요.", en: "The inflation rate people and markets expect ahead." }],
+    ["taylor", ["테일러 준칙"], ["Taylor rule"], { ko: "물가와 경기로 알맞은 금리를 계산하는 공식이에요.", en: "A formula that sets a suitable policy rate from inflation and economic slack." }],
+    ["neutral", ["중립금리"], ["neutral rate"], { ko: "경기를 누르지도 띄우지도 않는 금리 수준(r*)이에요.", en: "The rate that neither slows nor boosts the economy (r*)." }],
+    ["real", ["실질금리"], ["real rate", "Real interest rates"], { ko: "금리에서 물가상승률을 뺀 값이에요.", en: "An interest rate minus inflation." }],
+    ["gdpnow", ["GDPNow"], ["GDPNow"], { ko: "애틀랜타 연은이 내는 이번 분기 경제성장률 실시간 추정치예요.", en: "The Atlanta Fed's running estimate of this quarter's growth." }],
+    ["pce", ["PCE"], ["PCE"], { ko: "개인소비지출 물가예요. 연준이 2% 목표를 잴 때 쓰는 지표예요.", en: "Personal consumption expenditures prices, the gauge the Fed's 2% target uses." }],
+    ["cpi", ["CPI"], ["CPI"], { ko: "소비자물가지수예요. 가계가 사는 물건과 서비스 가격이 얼마나 올랐는지 봐요.", en: "Consumer price index: how much household goods and services prices have risen." }],
+    ["rrp", ["역레포"], ["reverse repo"], { ko: "금융회사가 남는 돈을 연준에 하루 맡기는 거래예요. 시중에 돈이 얼마나 넘치는지 볼 때 써요.", en: "Overnight cash parked at the Fed by financial firms; a gauge of spare liquidity." }],
+    ["btc", ["응찰률"], ["Bid/cover", "bid-to-cover"], { ko: "국채 입찰에 들어온 매수 주문이 발행량의 몇 배인지예요. 높을수록 사려는 곳이 많아요.", en: "Bids received divided by the amount sold at a Treasury auction; higher means stronger demand." }]
+  ];
+  var TERM_RX = TERMS.map(function (x) {
+    var q = function (s) { return s.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"); };
+    var mk = function (list) { return new RegExp("(^|[^A-Za-z])(" + list.map(q).join("|") + ")(?![A-Za-z])"); };
+    return { key: x[0], ko: mk(x[1]), en: mk(x[2]), def: x[3] };
+  });
+  var TERM_SKIP = "button, a, select, input, textarea, label, svg, .sd-list, nav, .mbar, .mn-sheet, h1, .term";
+  function termify(rootEl) {
+    var seen = typeof WeakMap === "function" ? new WeakMap() : null;
+    if (!seen) return;
+    rootEl.querySelectorAll("span.ko, span.en").forEach(function (sp) {
+      if (sp.closest(TERM_SKIP)) return;
+      var l = sp.className === "ko" ? "ko" : "en", box = sp.closest("section, .card") || rootEl, used = seen.get(box);
+      if (!used) { used = {}; seen.set(box, used); }
+      used[l] = used[l] || {};
+      Array.prototype.slice.call(sp.childNodes).forEach(function (node) {
+        if (node.nodeType !== 3) return;
+        for (var i = 0; i < TERM_RX.length; i++) {
+          var tr = TERM_RX[i];
+          if (used[l][tr.key]) continue;
+          var m = tr[l].exec(node.nodeValue);
+          if (!m) continue;
+          used[l][tr.key] = true;
+          var at = m.index + m[1].length, rest = node.splitText(at);
+          rest.splitText(m[2].length);
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "term"; b.dataset.term = tr.key; b.setAttribute("aria-haspopup", "dialog");
+          b.textContent = m[2];
+          rest.parentNode.replaceChild(b, rest);
+          return;  // 한 글자 덩어리에는 하나만
+        }
+      });
+    });
+  }
+  function termShow(key, from) {
+    var tr = TERM_RX.filter(function (x) { return x.key === key; })[0];
+    if (!tr) return;
+    var pop = document.getElementById("term-pop");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "term-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("data-html2canvas-ignore", "");
+      document.body.appendChild(pop);
+    }
+    pop.innerHTML = "<b>" + esc(from.textContent) + "</b><p>" + esc(word(tr.def, root.lang)) + '</p><button type="button" class="term-x">' + esc(tt({ ko: "닫기", en: "Close" })) + "</button>";
+    pop.setAttribute("aria-label", from.textContent);
+    pop.hidden = false;
+    pop._from = from;
+    pop.querySelector(".term-x").focus();
+  }
+  function termHide() {
+    var pop = document.getElementById("term-pop");
+    if (!pop || pop.hidden) return;
+    pop.hidden = true;
+    if (pop._from && document.contains(pop._from)) pop._from.focus();
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".term");
+    if (b) { e.preventDefault(); e.stopPropagation(); termShow(b.dataset.term, b); return; }
+    if (!(e.target.closest && e.target.closest("#term-pop")) || e.target.closest(".term-x")) termHide();
+  }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") termHide(); });
 
   // 불러오는 동안 보여 주는 첫 화면: 앱 로고 + 이름 (app/web/icons/192.png를 그대로 넣음)
   var LOGO = "data:image/png;base64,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";
