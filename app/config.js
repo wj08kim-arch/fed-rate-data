@@ -1,6 +1,6 @@
-// 앱이 데이터를 받아오는 주소 (공개 데이터 저장소의 GitHub Pages).
+// 앱이 데이터를 받아오는 주소 (Cloudflare. GitHub Pages는 약관상 유료 앱에 쓸 수 없다).
 // 매일 GitHub Actions(.github/workflows/daily-data.yml)가 갱신한다.
-window.FED_DATA_URL = "https://wj08kim-arch.github.io/fed-rate-data/latest.json";
+window.FED_DATA_URL = "https://fed-rate-data.wj08kim.workers.dev/latest.json";
 
 // 유료(PRO) 데이터 서버 (Supabase). url과 anon 키는 앱에 들어가는 공개용 값이다.
 // 비워 두면 서버를 쓰지 않고 이 컴퓨터의 data/pro.json을 읽는다 (개발용).
