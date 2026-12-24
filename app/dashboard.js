@@ -205,8 +205,20 @@
     }
     return (TRC[key] = res);
   }
-  // FRED API 약관이 요구하는 문구 (원문 그대로, 모든 화면 하단)
-  var FRED_P = '</p><p lang="en">This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis. <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" target="_blank" rel="noopener">FRED® API Terms of Use</a></p>';
+  // 이용약관·개인정보 처리방침 (app/web/pages/terms.html, privacy.html). 내용을 바꾸면 날짜도 바꾼다: 가입 기록과 두 페이지의 시행일에 쓰인다
+  var TERMS_DATE = "2026-12-24";
+  function legalLinks() {
+    return '<a href="' + RESET_URL + 'terms.html" target="_blank" rel="noopener">' + t({ ko: "이용약관", en: "Terms of Service" }) + '</a> · <a href="' + RESET_URL + 'privacy.html" target="_blank" rel="noopener">' + t({ ko: "개인정보 처리방침", en: "Privacy Policy" }) + "</a>";
+  }
+  function agreeBoxes() {  // 가입할 때만: 나이와 약관을 따로 확인한다
+    return '<label class="agree"><input type="checkbox" name="age" required><span>' + t({ ko: "(필수) 만 14세 이상입니다", en: "(Required) I am at least 14 years old" }) + "</span></label>" +
+      '<label class="agree"><input type="checkbox" name="terms" required><span>' + t({ ko: "(필수) 이용약관에 동의하고 개인정보 처리방침(해외 이전 포함)을 확인했습니다", en: "(Required) I agree to the Terms of Service and have read the Privacy Policy, including transfers abroad" }) + "</span></label>" +
+      '<p class="note">' + legalLinks() + "</p>";
+  }
+  // 화면 하단: 약관 링크 + FRED API 약관이 요구하는 문구 (원문 그대로)
+  function footP() {
+    return "</p><p>" + legalLinks() + '</p><p lang="en">This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis. <a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" target="_blank" rel="noopener">FRED® API Terms of Use</a></p>';
+  }
   function word(pair, l) {  // pair의 l 언어 문구
     return pair[l] != null ? pair[l] : l === "ko" ? pair.ko : trx(l, pair.en);
   }
@@ -1035,7 +1047,7 @@
         [{ ko: "최근 결정", en: "Latest decision" }, { ko: "싱가포르(환율로 정책)와 중국(공식이 맞지 않음)은 앞으로의 판단 대신 가장 최근 실제 결정을 보여 줍니다.",
           en: "Singapore (policy via the exchange rate) and China (formulas don't fit) show their most recent actual move instead of a call." }],
         [{ ko: "고정", en: "Pinning" }, { ko: "☆을 누르면 그 나라를 맨 위에 고정합니다.", en: "Tap ☆ to pin a country to the top." }]]) + "</section>" +
-      "<footer><p>" + t(UI.disc1) + FRED_P + "</footer>";
+      "<footer><p>" + t(UI.disc1) + footP() + "</footer>";
   }
   // 첫 화면('전체') 카드: 보일지·순서를 사용자가 정한다 (이 기기에 저장)
   var HOME_KEY = "fed-dash-home";
@@ -1315,7 +1327,7 @@
       '<h3 class="ad-h3">' + t({ ko: "3개월 넘게 이어진 역전과 그 뒤", en: "Inversions lasting 3+ months, and what followed" }) + "</h3>" +
       '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "역전 기간", en: "Inverted" }) + '</th><th class="n">' + t({ ko: "길이", en: "Length" }) + "</th><th>" + t({ ko: "그 뒤", en: "After" }) + "</th></tr></thead><tbody>" + eps + "</tbody></table></div>" +
       '<p class="note">' + t({ ko: "역전이 항상 침체로 이어지지는 않습니다 (2022~2024년 역전 뒤 아직 침체 없음). 출처: ", en: "Inversions don't always lead to recessions (none yet after 2022–24). Source: " }) + t(c.src) + "</p>" +
-      "<footer><p>" + t(UI.disc1) + FRED_P + "</footer></section>";
+      "<footer><p>" + t(UI.disc1) + footP() + "</footer></section>";
   }
   var LV = [{ ko: "낮음", en: "Low" }, { ko: "주의", en: "Watch" }, { ko: "높음", en: "High" }];
   MINI.recession = function () {
@@ -1337,7 +1349,7 @@
       '<div class="stats rc-stats">' + sig + "</div>" +
       '<h3 class="ad-h3">' + t({ ko: "12개월 안 침체 확률 (1990년~, 회색 = 실제 침체)", en: "Probability of recession within 12 months (since 1990, grey = actual recessions)" }) + "</h3>" +
       seriesSvg(r.hist.map(function (h) { return [h[0], h[1] * 100]; }), { min: 0, max: 100, shade: r.nber, label: "Recession probability", unit: "%", dec: 0, names: [{ ko: "침체 확률", en: "Recession odds" }] }) + csvBtn("recession") +
-      '<p class="note">' + t({ ko: "출처: ", en: "Source: " }) + t(r.src) + "</p><footer><p>" + t(UI.disc1) + FRED_P + "</footer></section>";
+      '<p class="note">' + t({ ko: "출처: ", en: "Source: " }) + t(r.src) + "</p><footer><p>" + t(UI.disc1) + footP() + "</footer></section>";
   }
   MINI.auctions = function () {
     var a = data.auctions;
@@ -1373,7 +1385,7 @@
       '<h3 class="ad-h3">' + t({ ko: "최근 결과", en: "Recent results" }) + "</h3>" +
       '<div class="tbl"><table class="cmp"><thead><tr><th>' + t({ ko: "입찰일", en: "Date" }) + "</th><th>" + t({ ko: "만기", en: "Term" }) + '</th><th class="n">' + t({ ko: "낙찰 금리", en: "High yield" }) + '</th><th class="n">' + t({ ko: "응찰률 (같은 만기 평균)", en: "Bid/cover (avg)" }) + '</th><th class="n">' + t({ ko: "해외 등 간접 낙찰", en: "Indirect" }) + "</th></tr></thead><tbody>" + res + "</tbody></table></div>" +
       '<p class="note">' + t({ ko: "빨간 응찰률 = 같은 만기 최근 평균보다 0.1 넘게 낮음. 출처: ", en: "Red bid/cover = more than 0.1 below the recent average for that term. Source: " }) + t(a.src) +
-      ' · <a href="' + esc(safeUrl(a.url)) + '" target="_blank" rel="noopener">TreasuryDirect ›</a></p><footer><p>' + t(UI.disc1) + FRED_P + "</footer></section>";
+      ' · <a href="' + esc(safeUrl(a.url)) + '" target="_blank" rel="noopener">TreasuryDirect ›</a></p><footer><p>' + t(UI.disc1) + footP() + "</footer></section>";
   }
   HOME_CARDS.splice(HOME_CARDS.length - 1, 0,
     ["curve", { ko: "미국 수익률 곡선", en: "US yield curve" }, curveSection],
@@ -1575,7 +1587,7 @@
       pathsSvg(p) +
       '<div class="tbl"><table class="cmp"><thead><tr><th></th><th class="n">' + t({ ko: "연준 점도표 (범위)", en: "Fed dots (range)" }) + '</th><th class="n">' + t({ ko: "시장", en: "Market" }) + '</th><th class="n">' + t({ ko: "우리 모델", en: "Our model" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" + csvBtn("paths") +
       '<p class="note">' + t(p.note) + " " + t({ ko: "우리 모델 경로는 앞으로 1년만 계산합니다. 출처: ", en: "Our model path covers the next year only. Source: " }) + t(p.src) + "</p>" +
-      "<footer><p>" + t(UI.disc1) + FRED_P + "</footer></section>";
+      "<footer><p>" + t(UI.disc1) + footP() + "</footer></section>";
   }
   HOME_CARDS.splice(1, 0, ["paths", { ko: "금리 경로: 연준 vs 시장 vs 우리", en: "Rate path: Fed vs market vs us" }, pathsSection]);
   CARD_FULL.paths = pathsSection;
@@ -1606,7 +1618,7 @@
       t({ ko: "계산 방식이 바뀐 날만 적습니다. 지금 버전: ", en: "Only changes to how numbers are computed. Current version: " }) + "<code>" + esc(m.model_version) + "</code></p>" +
       '<ul class="mlog">' + m.changelog.map(function (c) { return "<li><b>" + esc(c.date) + "</b><span>" + t(c.text) + "</span></li>"; }).join("") + "</ul></section>";
     var src = '<section class="card"><h2>' + t({ ko: "데이터 출처", en: "Data sources" }) + '</h2><ul class="plain" lang="ko">' + m.sources.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></section>";
-    return qualityHtml() + secs + log + src + "<footer><p>" + t(UI.disc1) + FRED_P + "</footer>";
+    return qualityHtml() + secs + log + src + "<footer><p>" + t(UI.disc1) + footP() + "</footer>";
   }
 
   // ---- 미국 경제 대시보드: 성장 나우캐스트 · 기대인플레 · 임금 (fed_model/investor.py econ_dash) ----
@@ -1655,7 +1667,7 @@
       '<h3 class="ad-h3">' + t({ ko: "임금", en: "Wages" }) + "</h3>" + head(wg) +
       seriesSvg(e.wage_hist.map(function (h) { return [h[0], h[1]]; }), { label: "wages", unit: "%", names: [{ ko: "애틀랜타 연은 임금 추적", en: "Atlanta Fed wage tracker" }, { ko: "평균 시간당 임금", en: "Avg hourly earnings" }], extra: [{ pts: e.wage_hist.map(function (h) { return [h[0], h[2]]; }) }] }) + csvBtn("wages") +
       '<p class="note">' + t({ ko: "실선 = 애틀랜타 연은 임금 추적, 점선 = 평균 시간당 임금. 임금 상승률 3.5% 안팎이 물가 2%와 맞는 수준으로 흔히 봅니다. 출처: ", en: "Solid = Atlanta Fed tracker, dashed = average hourly earnings. Wage growth around 3.5% is often seen as consistent with 2% inflation. Source: " }) + t(e.src) + "</p>" +
-      "<footer><p>" + t(UI.disc1) + FRED_P + "</footer></section>";
+      "<footer><p>" + t(UI.disc1) + footP() + "</footer></section>";
   }
   HOME_CARDS.splice(2, 0, ["econ", { ko: "미국 경제 대시보드", en: "US economy dashboard" }, econSection]);
   CARD_FULL.econ = econSection;
@@ -1715,7 +1727,7 @@
       '<th class="n">' + t({ ko: "미국과 금리차", en: "Gap vs US" }) + '</th><th class="n">' + t({ ko: "실질 금리차", en: "Real gap vs US" }) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" + csvBtn("realrates") +
       '<p class="note">' + t({ ko: "물가는 각 나라 소비자물가 전년비(미국은 PCE 물가), 정책금리는 각 탭과 같은 값입니다. 물가는 과거 값이라 앞으로의 실질금리와는 다를 수 있습니다.",
         en: "Inflation is each country's CPI y/y (PCE for the US); policy rates match each country tab. Inflation is backward-looking, so forward real rates can differ." }) + "</p>" +
-      "<footer><p>" + t(UI.disc1) + FRED_P + "</footer></section>";
+      "<footer><p>" + t(UI.disc1) + footP() + "</footer></section>";
   }
   HOME_CARDS.splice(3, 0, ["realrates", { ko: "나라별 실질금리", en: "Real policy rates by country" }, realRatesSection]);
   CARD_FULL.realrates = realRatesSection;
@@ -1839,7 +1851,7 @@
       '<h3 class="ad-h3">' + t({ ko: "한미 금리차 추이 (월평균, 2008년~)", en: "US–Korea rate gap (monthly avg, since 2008)" }) + "</h3>" +
       seriesSvg(k.hist.map(function (h) { return [h[0], h[1]]; }), { zero: true, label: "policy gap", unit: "%p", names: [{ ko: "기준금리 차", en: "Policy-rate gap" }, { ko: "10년 국채 금리 차", en: "10-yr yield gap" }], extra: [{ pts: k.hist.map(function (h) { return [h[0], h[3]]; }) }] }) +
       '<p class="note">' + t({ ko: "실선 = 기준금리 차, 점선 = 10년 국채 금리 차. 0보다 아래면 한국 금리가 더 낮습니다. 출처: ", en: "Solid = policy-rate gap, dashed = 10-yr yield gap. Below zero means Korea is lower. Source: " }) + t(k.src) + "</p>" +
-      csvBtn("krrates") + "<footer><p>" + t(UI.disc1) + FRED_P + "</footer></section>";
+      csvBtn("krrates") + "<footer><p>" + t(UI.disc1) + footP() + "</footer></section>";
   }
   HOME_CARDS.splice(4, 0, ["krrates", { ko: "한국 금리와 한미 금리차", en: "Korea rates and the US gap" }, krRatesSection]);
   CARD_FULL.krrates = krRatesSection;
@@ -2208,7 +2220,7 @@
     return (fsTop ? fs : "") + homeHero() + (fsTop ? "" : fs) + homeStrip() +
       c.order.filter(function (k) { return c.hidden.indexOf(k) < 0; }).map(function (k) { return MINI[k] ? MINI[k]() : homeCard(k)[2](); }).join("") +
       (qn ? '<p class="note qnote"><button type="button" class="linkbtn" data-tab="method">' + t({ ko: "데이터 점검: 자료 " + qn + "개 갱신 지연·이상값 확인 중 ›", en: "Data checks: " + qn + " series delayed or under review ›" }) + "</button></p>" : "") +
-      "<footer><p>" + t(UI.disc1) + FRED_P + "</footer>";
+      "<footer><p>" + t(UI.disc1) + footP() + "</footer>";
   }
 
   // ---------- 내 돈 계산기 (무료) ----------
@@ -2548,7 +2560,7 @@
       '<section class="card"><h2>' + t(UI.drivers) + '</h2><p class="sub">' + t(UI.driversSub) + "</p>" +
       areas + "</section>" +
       '<section class="card indicators"><h2>' + t(UI.allInds, { n: nInds }) + '</h2><p class="sub">' + t(UI.indsSub) + "</p>" + detailSection(d.groups) + "</section>" +
-      "<footer><p>" + t(UI.disc1) + FRED_P + "<p>" + t(UI.disc2) + "</p></footer>";
+      "<footer><p>" + t(UI.disc1) + footP() + "<p>" + t(UI.disc2) + "</p></footer>";
   }
 
   /** 영역별 압력: 가운데(평소)에서 왼쪽=인하, 오른쪽=인상으로 뻗는 막대 하나의 그래프. */
@@ -2660,7 +2672,7 @@
         en: "So formulas that derive a 'fair rate' from inflation and jobs can't explain Hong Kong's decisions. A Hong Kong rate outlook is a Fed outlook." }) + "</li></ul>" +
       '<div class="btn-row"><button type="button" class="refresh" data-region="us">' + t({ ko: "미국 연준 폴더 보기", en: "See the US Fed folders" }) + "</button>" +
       '<button type="button" class="refresh" data-tab="hk">' + t({ ko: "홍콩 탭 보기", en: "Open the Hong Kong tab" }) + "</button></div></section>" +
-      "<footer><p>" + t(UI.disc1) + FRED_P + "</footer>";
+      "<footer><p>" + t(UI.disc1) + footP() + "</footer>";
   }
 
   function proOverview() {
@@ -2703,7 +2715,7 @@
       (curRegion() === "us" ? scenarioHtml(pro.scenario) + termPremiumHtml(pro.term_premium) + liquidityHtml(pro.liquidity) + rateReactHtml(pro.rate_reactions) + validationHtml(pro.validation) : "") +
       (isKr ? "" : commSection(p.comm)) +
       (curRegion() === "us" ? memberHtml(pro.members) : "") +
-      "<footer><p>" + proDisc() + "</p><p>" + t(UI.disc1) + FRED_P + "</footer>";
+      "<footer><p>" + proDisc() + "</p><p>" + t(UI.disc1) + footP() + "</footer>";
   }
 
   // 연준 위원별 발언 성향 (fed_ai_v2.member_table) — tone: +는 인상(매파) 쪽
@@ -2823,7 +2835,7 @@
         [{ ko: "자산 6개월 전망", en: "Assets: six-month outlook" }, { ko: "'그대로 간 비율'은 과거에 지금과 같은 신호가 나온 뒤 6개월 동안 실제로 그 방향이었던 비율입니다. '참고용' 신호는 한 방향 대신 과거 확률(상승·보합·하락)을 보여 줍니다.", en: "'Went that way' = share of past cases with today's signal that actually did that over six months. Weak signals show past odds (rise/flat/fall) instead of one call." }],
         [{ ko: "환율 6개월 전망", en: "Currencies: six-month outlook" }, { ko: "'상승'은 각 통화쌍 숫자가 오른다는 뜻입니다 (예: 원/달러 상승 = 원화 약세).", en: "'Rise' means the quoted number goes up (e.g. USD/KRW up = weaker won)." }],
         [{ ko: "일치율", en: "Hit rate" }, { ko: "각 줄의 일치율은 최근 10년 기준입니다. 줄을 누르면 공식별 성적과 자세한 전망이 나옵니다.", en: "Each row's hit rate covers the last 10 years. Tap a row for each formula's record and the full outlook." }]]) + "</section>" +
-      "<footer><p>" + proDisc() + "</p><p>" + t(UI.disc1) + FRED_P + "</footer>";
+      "<footer><p>" + proDisc() + "</p><p>" + t(UI.disc1) + footP() + "</footer>";
   }
 
   // ---------- 모델 검증 (fed_model/view_model.py validation · supabase/forecast.sql 예측 기록) ----------
@@ -3451,7 +3463,7 @@
         en: "When US rates sit higher, money tends to flow to dollars, pressuring the local currency." }) + "</p>" + specChart(cc + "-us") + "</section>" +
       "<footer><p>" + t({ ko: "출처: " + k.sources.join(", ") + ". 정책금리는 국제결제은행(BIS) 집계 기준입니다." + (hasT ? " 테일러 준칙과 압력 점수는 가정에 따라 달라지는 참고용 계산입니다." : ""),
         en: "Sources: " + k.sources.join(", ") + ". Policy rates as compiled by the BIS." + (hasT ? " The Taylor rule and pressure scores are reference calculations that depend on assumptions." : "") }) +
-      "</p><p>" + t(UI.disc1) + FRED_P + "</footer>";
+      "</p><p>" + t(UI.disc1) + footP() + "</footer>";
   }
   var CB_ABOUT = {
     ea: { ko: "ECB는 유로존 20개국의 금리를 정합니다. 2014~2022년에는 예금금리를 마이너스(최저 −0.5%)로 내렸고, 국채 매입도 함께 썼습니다. 이 탭의 정책금리는 예금금리입니다(2024년부터 ECB가 공식적으로 정책 방향을 알리는 금리).",
@@ -3925,7 +3937,7 @@
       "<li>" + t({ ko: "공식에 넣을 월별 실업률이 공개되지 않습니다(도시 조사 실업률은 변동이 거의 없고 국제 데이터베이스에도 없습니다).",
         en: "There's no usable monthly unemployment series to feed the formulas (the surveyed urban rate barely moves and isn't in international databases)." }) + "</li></ul>" +
       '<div class="btn-row"><button type="button" class="refresh" data-tab="cn">' + t({ ko: "중국 탭 보기", en: "Open the China tab" }) + "</button></div></section>" +
-      "<footer><p>" + t(UI.disc1) + FRED_P + "</footer>";
+      "<footer><p>" + t(UI.disc1) + footP() + "</footer>";
   }
 
   // ---------- 홍콩 탭 ----------
@@ -3960,7 +3972,7 @@
       '<section class="card"><h2>' + t({ ko: "HIBOR vs 미국 기준금리", en: "HIBOR vs. US policy rate" }) + "</h2>" +
       '<p class="sub">' + t({ ko: "HIBOR가 미국 금리보다 많이 낮으면 홍콩달러를 팔고 달러를 사려는 수요가 생겨 환율이 약세 끝(7.85)으로 밀립니다. 그때 HKMA가 개입하면 HIBOR가 올라갑니다.",
         en: "When HIBOR sits well below US rates, selling HKD for USD pays, pushing the currency to the weak end (7.85). HKMA intervention then lifts HIBOR." }) + "</p>" + specChart("hk-hibor") + "</section>" +
-      "<footer><p>" + t({ ko: "출처: 홍콩금융관리국(HKMA), 홍콩 통계처(C&SD), FRED.", en: "Sources: Hong Kong Monetary Authority, Census and Statistics Department, FRED." }) + "</p><p>" + t(UI.disc1) + FRED_P + "</footer>";
+      "<footer><p>" + t({ ko: "출처: 홍콩금융관리국(HKMA), 홍콩 통계처(C&SD), FRED.", en: "Sources: Hong Kong Monetary Authority, Census and Statistics Department, FRED." }) + "</p><p>" + t(UI.disc1) + footP() + "</footer>";
   }
   function hkAbout() {
     return detailsBlock({ ko: "왜 홍콩은 연준을 따라가나요?", en: "Why does Hong Kong follow the Fed?" }, [
@@ -4017,7 +4029,7 @@
       '<p class="sub">' + t({ ko: "싱가포르 금리는 MAS가 정하지 않고 시장에서 정해집니다. 보통 미국 금리에서 시장이 예상하는 싱가포르달러 절상 폭만큼 낮습니다.",
         en: "MAS doesn't set Singapore's rates; markets do. They usually sit below US rates by roughly the appreciation markets expect." }) + "</p>" + specChart("sg-rates") + "</section>" +
       "<footer><p>" + t({ ko: "출처: 싱가포르 통화청(MAS), 싱가포르 통계청(SingStat), FRED. 압력 점수는 가정에 따라 달라지는 참고용 계산입니다.",
-        en: "Sources: Monetary Authority of Singapore, Singapore Department of Statistics, FRED. Pressure scores are reference calculations that depend on assumptions." }) + "</p><p>" + t(UI.disc1) + FRED_P + "</footer>";
+        en: "Sources: Monetary Authority of Singapore, Singapore Department of Statistics, FRED. Pressure scores are reference calculations that depend on assumptions." }) + "</p><p>" + t(UI.disc1) + footP() + "</footer>";
   }
   function sgAbout() {
     return detailsBlock({ ko: "MAS는 어떻게 통화정책을 하나요?", en: "How does MAS run monetary policy?" }, [
@@ -4079,7 +4091,7 @@
       '<p class="sub">' + t({ ko: "미국 금리가 한국보다 높으면 달러로 자금이 쏠리기 쉬워 원화 약세 압력이 커집니다.",
         en: "When US rates sit above Korea's, money tends to flow to dollars, pressuring the won." }) + "</p>" + spec("kr-us") + "</section>" +
       "<footer><p>" + t({ ko: "출처: " + (k.sources.indexOf("ECOS") >= 0 ? "한국은행 경제통계시스템(ECOS), " : "") + "FRED. 테일러 준칙과 압력 점수는 가정에 따라 달라지는 참고용 계산입니다.",
-        en: "Sources: " + (k.sources.indexOf("ECOS") >= 0 ? "Bank of Korea ECOS, " : "") + "FRED. The Taylor rule and pressure scores are reference calculations that depend on assumptions." }) + "</p><p>" + t(UI.disc1) + FRED_P + "</footer>";
+        en: "Sources: " + (k.sources.indexOf("ECOS") >= 0 ? "Bank of Korea ECOS, " : "") + "FRED. The Taylor rule and pressure scores are reference calculations that depend on assumptions." }) + "</p><p>" + t(UI.disc1) + footP() + "</footer>";
   }
   function koreaAbout(k) {
     var a = k.assumptions;
@@ -4217,7 +4229,7 @@
         "<label>" + t({ ko: "이메일", en: "Email" }) + "</label>" +
         '<input name="email" type="email" autocomplete="email" required placeholder="name@example.com" value="' + esc(auth.email) + '">' +
         "<label>" + t(signup ? { ko: "비밀번호 (6자 이상)", en: "Password (6+ characters)" } : { ko: "비밀번호", en: "Password" }) + "</label>" +
-        '<input name="password" type="password" minlength="6" required autocomplete="' + (signup ? "new-password" : "current-password") + '">' +
+        '<input name="password" type="password" minlength="6" required autocomplete="' + (signup ? "new-password" : "current-password") + '">' + (signup ? agreeBoxes() : "") +
         '<div class="btn-row"><button type="submit" class="refresh gate-go"' + (auth.busy ? " disabled" : "") + ">" +
         t(auth.busy ? { ko: "확인 중…", en: "Checking…" } : signup ? { ko: "가입하고 들어가기", en: "Sign up and enter" } : { ko: "들어가기", en: "Enter" }) + "</button>" +
         '<button type="button" class="linkbtn" data-auth="' + (signup ? "tosignin" : "tosignup") + '">' +
@@ -4225,7 +4237,7 @@
     }
     return '<div class="wrap gate"><div class="gate-top">' + langsw() + "</div>" +
       '<section class="card gate-card"><h1>' + t(UI.title) + "</h1>" +
-      '<p class="sub">' + t({ ko: "로그인하면 무료 화면을 볼 수 있습니다. 경제학자·자산·환율 폴더는 PRO 회원만 열립니다.", en: "Sign in to see the free screens. Economist, asset and currency folders are for PRO members." }) + "</p>" + body + msg + "</section></div>";
+      '<p class="sub">' + t({ ko: "로그인하면 무료 화면을 볼 수 있습니다. 경제학자·자산·환율 폴더는 PRO 회원만 열립니다.", en: "Sign in to see the free screens. Economist, asset and currency folders are for PRO members." }) + "</p>" + body + msg + (signup ? "" : '<p class="note">' + legalLinks() + "</p>") + "</section></div>";
   }
   function bodyHtml() {  // 지금 view 상태의 본문 (스와이프 미리보기에도 쓴다)
     var body;
@@ -4280,13 +4292,13 @@
     return body;
   }
   // 처음 한 번 보이는 이용 안내 (정보 제공용 · 투자 자문 아님). 확인하면 이 기기에서는 다시 보이지 않는다.
-  var NOTICE_KEY = "fed-dash-notice1";
+  var NOTICE_KEY = "fed-dash-notice2";  // 2: 약관·처리방침 게시 (이미 확인한 사람에게도 한 번 더 보여 준다)
   function noticeSeen() { try { return localStorage.getItem(NOTICE_KEY) === "1"; } catch (e) { return false; } }
   function noticeHtml() {
     if (noticeSeen()) return "";
     return '<section class="card notice" role="note"><p>' + t({ ko: "이 앱은 경제 정보와 통계 분석을 제공합니다. 투자 자문이나 매수·매도 권유가 아니며, 전망과 확률은 모두 모델 추정치입니다.",
       en: "This app provides economic information and statistical analysis. It is not investment advice or a recommendation to buy or sell; all outlooks and probabilities are model estimates." }) +
-      '</p><button type="button" class="refresh" data-notice-ok>' + t({ ko: "확인했어요", en: "Got it" }) + "</button></section>";
+      "<br>" + legalLinks() + '</p><button type="button" class="refresh" data-notice-ok>' + t({ ko: "확인했어요", en: "Got it" }) + "</button></section>";
   }
   // ---------- 처음 쓰는 사람용 안내: 첫 방문 때 한 번 (안내문 확인 뒤), 메뉴 > 설정에서 다시 보기 ----------
   var TOUR_KEY = "fed-dash-tour", tourI = -1;
@@ -4761,7 +4773,7 @@
         "<label>" + t({ ko: "이메일", en: "Email" }) + "</label>" +
         '<input name="email" type="email" autocomplete="email" required placeholder="name@example.com" value="' + esc(auth.email) + '">' +
         "<label>" + t(signup ? { ko: "비밀번호 (6자 이상)", en: "Password (6+ characters)" } : { ko: "비밀번호", en: "Password" }) + "</label>" +
-        '<input name="password" type="password" minlength="6" required autocomplete="' + (signup ? "new-password" : "current-password") + '">' +
+        '<input name="password" type="password" minlength="6" required autocomplete="' + (signup ? "new-password" : "current-password") + '">' + (signup ? agreeBoxes() : "") +
         '<div class="btn-row"><button type="submit" class="refresh"' + (auth.busy ? " disabled" : "") + ">" + t(signup ? { ko: "가입하기", en: "Create account" } : { ko: "로그인", en: "Sign in" }) + "</button>" +
         '<button type="button" class="linkbtn" data-auth="' + (signup ? "tosignin" : "tosignup") + '">' + t(signup ? { ko: "이미 계정이 있어요", en: "I have an account" } : { ko: "처음이에요 (가입)", en: "New here? Create an account" }) + "</button>" + (signup ? "" : forgotLink()) + "</div></form>";
     }
@@ -4781,7 +4793,7 @@
     var pw = form.querySelector('[name="password"]').value;
     auth.msg = null; auth.busy = true; render();
     var path = kind === "signup" ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password";
-    sbFetch(path, { method: "POST", body: { email: auth.email, password: pw } })
+    sbFetch(path, { method: "POST", body: kind === "signup" ? { email: auth.email, password: pw, data: { terms: TERMS_DATE, age14: true } } : { email: auth.email, password: pw } })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
       .then(function (res) {
         auth.busy = false;
