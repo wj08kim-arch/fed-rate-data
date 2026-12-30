@@ -152,7 +152,7 @@ footer p { margin: 4px 0; }
   .pvs { gap: 4px 10px; }
 }
 
-html:not([lang="ko"]) .ko, html:not([lang="en"]) .en, html:not([lang="zh"]) .zh, html:not([lang="ja"]) .ja, html:not([lang="es"]) .es, html:not([lang="fr"]) .fr, html:not([lang="de"]) .de, html:not([lang="nl"]) .nl { display: none !important; }
+html:not([lang="ko"]) .ko, html:not([lang="en"]) .en, html:not([lang="zh"]) .zh, html:not([lang="ja"]) .ja, html:not([lang="es"]) .es, html:not([lang="fr"]) .fr, html:not([lang="de"]) .de, html:not([lang="nl"]) .nl, html:not([lang="ms"]) .ms { display: none !important; }
 .hdr-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .langsw { display: inline-flex; border: 1px solid var(--base); border-radius: 999px; padding: 2px; background: var(--card); }
 .langsw button { appearance: none; border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 12.5px;

@@ -162,9 +162,9 @@
     if (mc) mc.setAttribute("content", dark ? "#0a1526" : "#14284b");
   }
   themeApply(themePref());
-  var LANGS = ["ko", "en", "zh", "ja", "es", "fr", "de", "nl"];
-  var LANG_NAME = { ko: "한국어", en: "English", zh: "中文", ja: "日本語", es: "Español", fr: "Français", de: "Deutsch (German)", nl: "Nederlands (Dutch)" };
-  function langsw() {  // 메뉴가 없는 화면(로그인·불러오는 중)에서 쓰는 언어 고르기 (8개 언어라 펼침 목록)
+  var LANGS = ["ko", "en", "zh", "ja", "es", "fr", "de", "nl", "ms"];
+  var LANG_NAME = { ko: "한국어", en: "English", zh: "中文", ja: "日本語", es: "Español", fr: "Français", de: "Deutsch (German)", nl: "Nederlands (Dutch)", ms: "Bahasa Melayu" };
+  function langsw() {  // 메뉴가 없는 화면(로그인·불러오는 중)에서 쓰는 언어 고르기 (언어가 많아 펼침 목록)
     return '<label class="langsel"><span class="langsel-ic" aria-hidden="true">🌐</span><select data-langsel aria-label="Language">' + LANGS.map(function (l) {
       return '<option value="' + l + '"' + (root.lang === l ? " selected" : "") + ">" + LANG_NAME[l] + "</option>";
     }).join("") + "</select></label>";
@@ -183,7 +183,8 @@
       var segs = k.split(/\{\w+\}/).filter(function (x) { return x.trim(); }).length;  // 고정 문구 조각이 많은 틀을 먼저 ("Bank of Korea {d}"보다 "{b} outlook: {a} → {c}")
       try { out.push({ re: new RegExp("^" + src + "$"), names: names, to: d[k], lit: lit, segs: segs }); } catch (e) {}
     });
-    out.sort(function (a, b) { return (b.segs - a.segs) || (b.lit - a.lit); });
+    // 고정 글자가 긴 틀이 먼저: 안 그러면 "{a}, {b}, {c}" 같은 짧은 틀이 쉼표 많은 긴 문장을 가로채 조각 번역이 된다
+    out.sort(function (a, b) { return ((b.lit >= 40) - (a.lit >= 40)) || (b.segs - a.segs) || (b.lit - a.lit); });
     return (TPL[l] = out);
   }
   function trx(l, en, depth) {  // 영어 원문 → l 언어 (사전에 없으면 영어 그대로)
@@ -251,7 +252,7 @@
                                               en: "History uses revised data. Past performance doesn't guarantee future returns. Not a recommendation to buy or sell, and not investment advice." });
     var r = curRegion(), b = r !== "us" && pro && pro[r] && pro[r].bank;
     return t(UI.proDisc, { bank: b ? b.ko : r === "kr" ? "한국은행" : r === "sg" ? "싱가포르 통화청(MAS)" : "연준",
-                           bankEn: b ? b.en : r === "kr" ? "the Bank of Korea" : r === "sg" ? "MAS" : "the Fed" });
+                           bankEn: { en: b ? b.en : r === "kr" ? "the Bank of Korea" : r === "sg" ? "MAS" : "the Fed" } });
   }
   function num(v, d, sign) {
     if (v == null || isNaN(v)) return "–";
@@ -901,7 +902,12 @@
               hike: p ? p[2] * 100 : null, cut: p ? p[0] * 100 : null, "5y5y": f("T5YIFR"), y2: sn[2], y10: sn[4] }[k.slice(4)];
     return v == null ? null : v;
   }
-  var alerts = { rows: null, busy: false, msg: null, loading: false, item: "fx:USD/KRW", op: "below", target: "" };
+  var alerts = { rows: null, busy: false, msg: null, loading: false, item: null, op: "below", target: "" };
+  function alertItems() {  // 그 언어권 통화의 환율 먼저, 원화 환율은 한국어가 아니면 환율 중 맨 뒤
+    var home = fxLang()[0], rank = function (x) { return x.k.indexOf("fx:") !== 0 ? 3 : home !== "KRW" && x.k.indexOf("KRW") > 0 ? 2 : x.k.indexOf(home) > 0 ? 0 : 1; };
+    return ALERT_ITEMS.slice().sort(function (a, b) { return rank(a) - rank(b); });
+  }
+  function alertSel() { return alerts.item || alertItems()[0].k; }  // 아직 안 골랐으면 목록의 첫 항목
   function alertItem(k) { return ALERT_ITEMS.filter(function (x) { return x.k === k; })[0]; }
   function alertNow(k) {  // 지금 값 (환율은 공개 데이터의 마지막 날, 금·유가·S&P는 PRO 데이터)
     if (k.indexOf("fx:") === 0) {
@@ -913,7 +919,7 @@
     if (k.indexOf("ind:") === 0) return indNow(k);
     return pro && pro[k] ? pro[k].ref_price : null;
   }
-  function alertDigits(v, k) { return (k && k.indexOf("ind:") === 0) || (alerts.item.indexOf("ind:") === 0 && k === undefined) ? 2 : v == null ? 2 : v >= 100 ? 2 : v >= 1 ? 4 : 5; }
+  function alertDigits(v, k) { return (k && k.indexOf("ind:") === 0) || (alertSel().indexOf("ind:") === 0 && k === undefined) ? 2 : v == null ? 2 : v >= 100 ? 2 : v >= 1 ? 4 : 5; }
   function alertsLoad() {
     if (alerts.loading || alerts.rows !== null || !auth.session) return;
     alerts.loading = true;
@@ -940,15 +946,15 @@
     if (!(v > 0)) { alerts.msg = { ko: "목표 값을 숫자로 넣어 주세요.", en: "Enter a target number." }; render(); return; }
     if ((alerts.rows || []).length >= 10) { alerts.msg = { ko: "가격 알림은 10개까지 만들 수 있습니다.", en: "You can have up to 10 alerts." }; render(); return; }
     freshToken().then(function (tok) {
-      alertsCall("/rest/v1/price_alerts", { method: "POST", body: { user_id: jwtSub(tok), item: alerts.item, op: alerts.op, target: v } });
+      alertsCall("/rest/v1/price_alerts", { method: "POST", body: { user_id: jwtSub(tok), item: alertSel(), op: alerts.op, target: v } });
       alerts.target = "";
     });
   }
   function alertsBox() {
     if (!serverOn() || !auth.session) return "";
     alertsLoad();
-    var it = alertItem(alerts.item) || ALERT_ITEMS[0], now = alertNow(it.k);
-    var opts = ALERT_ITEMS.filter(function (x) { return !x.pro || (pro && pro[x.k]); }).map(function (x) {
+    var it = alertItem(alertSel()), now = alertNow(it.k);
+    var opts = alertItems().filter(function (x) { return !x.pro || (pro && pro[x.k]); }).map(function (x) {
       return '<option value="' + x.k + '"' + (x.k === it.k ? " selected" : "") + ">" + esc(tt(x.n)) + "</option>";
     }).join("");
     var rows = (alerts.rows || []).map(function (a) {
@@ -961,8 +967,8 @@
         '<button type="button" class="tgl" data-aldel="' + a.id + '" aria-label="' + esc(tt({ ko: "삭제", en: "Delete" })) + '">✕</button></span></li>';
     }).join("");
     return '<section class="card"><h2>' + t({ ko: "가격 알림", en: "Price alerts" }) + '</h2><p class="sub">' +
-      t({ ko: "정한 값에 닿으면 휴대폰 알림을 한 번 보내 드립니다. 환율과 지표(FOMC 확률·금리차·침체 확률 등)는 하루 한 번(아침 업데이트), 금·유가·S&P 500은 3시간마다 확인합니다. 휴대폰 알림을 켠 기기로 갑니다.",
-          en: "We send one phone notification when the value is reached. Currencies and indicators (FOMC odds, spreads, recession odds and more) are checked once a day (morning update); gold, oil and the S&P 500 every three hours. Alerts go to devices with phone notifications on." }) + "</p>" +
+      t({ ko: "정한 값에 닿으면 휴대폰 알림을 한 번 보내 드립니다. 환율과 지표(FOMC 확률·금리차·침체 확률 등)는 하루 한 번(아침 업데이트), 금·유가·S&P 500은 6시간마다 확인합니다. 휴대폰 알림을 켠 기기로 갑니다.",
+          en: "We send one phone notification when the value is reached. Currencies and indicators (FOMC odds, spreads, recession odds and more) are checked once a day (morning update); gold, oil and the S&P 500 every six hours. Alerts go to devices with phone notifications on." }) + "</p>" +
       '<div class="al-form"><label><span>' + t({ ko: "항목", en: "Item" }) + '</span><select data-alitem>' + opts + "</select></label>" +
       "<label><span>" + t({ ko: "조건", en: "When" }) + '</span><select data-alop><option value="below"' + (alerts.op === "below" ? " selected" : "") + ">" + esc(tt({ ko: "이하가 되면", en: "Falls to or below" })) + "</option>" +
       '<option value="above"' + (alerts.op === "above" ? " selected" : "") + ">" + esc(tt({ ko: "이상이 되면", en: "Rises to or above" })) + "</option></select></label>" +
@@ -1141,7 +1147,7 @@
       var f = data && data.fx;
       if (!f) return "";
       var base = fxBase();
-      var rows = FX_ORDER.filter(function (c) { return c !== base; }).slice(0, 4).map(function (c) {
+      var rows = fxOrder().filter(function (c) { return c !== base; }).slice(0, 4).map(function (c) {
         var d = fxSeries(f.daily, base, c);
         if (d.length < 2) return "";
         var v = d[d.length - 1][1], k = fxScale(v, c), y = (v / fxYearAgo(d) - 1) * 100;
@@ -2227,7 +2233,7 @@
   function calcState() {
     if (!view.calc) {
       var en = !isKo();
-      view.calc = { loan: en ? 300000 : 30000, lrate: en ? 6.5 : 4.2, d: 0.25, dep: en ? 10000 : 1000, drate: en ? 4.0 : 3.0, fxAmt: en ? 1000 : 1000000, fxTo: null };
+      view.calc = { loan: en ? 300000 : 30000, lrate: en ? 6.5 : 4.2, d: 0.25, dep: en ? 10000 : 1000, drate: en ? 4.0 : 3.0, fxAmt: { KRW: 1000000, JPY: 100000 }[fxBase()] || 1000, fxTo: null };
     }
     return view.calc;
   }
@@ -2247,7 +2253,7 @@
     var field = function (key, lab, val, step, suf) {
       return '<label class="cf"><span>' + t(lab) + '</span><span class="cf-in"><input type="number" inputmode="decimal" min="0" step="' + step + '" data-calc="' + key + '" value="' + val + '"><em>' + suf + "</em></span></label>";
     };
-    var codes = FX_ORDER.filter(function (x) { return x !== fxBase(); });
+    var codes = fxOrder().filter(function (x) { return x !== fxBase(); });
     var to = c.fxTo && codes.indexOf(c.fxTo) >= 0 ? c.fxTo : codes[0];
     return '<section class="card"><h2>' + t({ ko: "대출 이자 계산기", en: "Loan interest" }) + "</h2>" +
       '<p class="sub">' + t({ ko: "변동금리 대출이라면 기준금리가 움직일 때 내 월 이자가 얼마나 바뀌는지 봅니다.", en: "For a variable-rate loan: how your monthly interest changes when policy rates move." }) + "</p>" +
@@ -2332,7 +2338,7 @@
     }
     var f = data.fx;
     if (el("fx") && f) {
-      var base = fxBase(), codes = FX_ORDER.filter(function (x) { return x !== base; });
+      var base = fxBase(), codes = fxOrder().filter(function (x) { return x !== base; });
       var to = c.fxTo && codes.indexOf(c.fxTo) >= 0 ? c.fxTo : codes[0];
       var d = fxSeries(f.daily, base, to);  // to 1단위 = base 몇
       if (d.length > 2) {
@@ -2357,9 +2363,14 @@
                   GBP: { ko: "파운드", en: "British pound" }, CNY: { ko: "위안", en: "Chinese yuan" }, KRW: { ko: "원", en: "Korean won" }, CHF: { ko: "프랑", en: "Swiss franc" } };
   var FX_UNIT = { USD: { ko: "달러", en: "USD" }, EUR: { ko: "유로", en: "EUR" }, JPY: { ko: "엔", en: "JPY" }, GBP: { ko: "파운드", en: "GBP" },
                   CNY: { ko: "위안", en: "CNY" }, KRW: { ko: "원", en: "KRW" }, CHF: { ko: "프랑", en: "CHF" } };
-  var FX_ORDER = ["KRW", "USD", "EUR", "JPY", "GBP", "CNY", "CHF"];
+  var FX_ORDER = ["USD", "EUR", "JPY", "GBP", "CNY", "CHF", "KRW"];  // 세계 거래량 순. 화면에는 fxOrder()로 그 언어의 통화를 맨 앞에 둔다
+  // 언어 → [그 언어권의 통화, 대표 통화쌍]. 나머지(es·fr·de·nl)는 유로
+  var FX_LANG = { ko: ["KRW", "kw"], en: ["USD", "eu"], zh: ["CNY", "cy"], ja: ["JPY", "jy"], ms: ["USD", "eu"] };  // 말레이어: 링깃이 20개 통화에 없어 달러
+  function fxLang() { return FX_LANG[root.lang] || ["EUR", "eu"]; }
+  function firstOf(list, x) { return [x].concat(list.filter(function (y) { return y !== x; })); }
+  function fxOrder() { return firstOf(FX_ORDER, fxLang()[0]); }
   var PXSRC = {};  // 기간 버튼이 다시 그릴 가격 그래프 원본 (자산 폴더·환율)
-  function fxBase() { return view.fxBase || (isKo() ? "KRW" : "USD"); }
+  function fxBase() { return view.fxBase || fxLang()[0]; }
   function fxPick(base) { var p = view.fxPick; return p && p !== base ? p : base === "USD" ? "EUR" : "USD"; }
   // base 기준으로 x 1단위의 값 (1달러당 값으로 저장돼 있어 base/x 로 나눈다)
   function fxSeries(block, base, x) {
@@ -2386,10 +2397,10 @@
     var f = data && data.fx;
     if (!f) return "";
     var base = fxBase(), pick = fxPick(base);
-    var bb = FX_ORDER.map(function (c) {
+    var bb = fxOrder().map(function (c) {
       return '<button type="button" data-fxbase="' + c + '" aria-pressed="' + (c === base) + '">' + t(FX_NAME[c]) + "</button>";
     }).join("");
-    var cards = FX_ORDER.filter(function (c) { return c !== base; }).map(function (c) {
+    var cards = fxOrder().filter(function (c) { return c !== base; }).map(function (c) {
       var d = fxSeries(f.daily, base, c);
       if (d.length < 2) return "";
       var v = d[d.length - 1][1], k = fxScale(v, c), n = d.length;
@@ -2407,7 +2418,7 @@
     var src = { asset: "fx", daily: sc(dl), price: sc(ml),
       zoomEyebrow: t({ ko: "주요 통화 · " + FX_NAME[base].ko + " 기준", en: "Major currencies · in " + FX_UNIT[base].en }),
       meta: { name: { ko: (k > 1 ? k + " " : "1 ") + FX_UNIT[pick].ko + " 가치", en: (k > 1 ? k + " " : "1 ") + FX_UNIT[pick].en },
-              unit: FX_UNIT[base], digits: fxDigits(last * k), vlabel: { ko: "환율", en: "Rate" } } };
+              unit: FX_UNIT[base], digits: fxDigits(last * k), vlabel: { ko: "환율", en: "Exchange rate" } } };
     return '<section class="card"><h2>' + t({ ko: "주요 통화 환율", en: "Major currencies" }) + "</h2>" +
       '<p class="sub">' + t({ ko: "기준 통화를 고르면 나머지 통화가 기준 통화로 얼마인지 보여 줍니다. 숫자가 오르면 그 통화가 기준 통화보다 강해진 것입니다. 강세·약세는 1년 전과 비교했습니다.",
         en: "Pick a base currency to see each currency's value in it. A rising number means that currency strengthened against the base. Stronger/weaker compares with a year ago." }) + "</p>" +
@@ -2602,7 +2613,8 @@
                  ["au", { ko: "금", en: "Gold" }], ["ol", { ko: "석유", en: "Oil" }], ["sp", { ko: "S&P 500", en: "S&P 500" }]];
   var ASSET_REGIONS = { au: 1, ol: 1, sp: 1 };
   var NOTE_REGIONS = { hk: 1, cn: 1 };  // 폴더 대신 설명만 보여 주는 지역
-  var FX_PAIRS = ["kw", "eu", "jy", "gb", "cy", "cf"];  // 환율 폴더 (원/달러, 유로/달러, 엔/달러, 파운드/달러, 위안/달러, 프랑/달러)
+  var FX_PAIRS = ["eu", "jy", "gb", "cy", "cf", "kw"];  // 환율 폴더 (유로/달러, 엔/달러, 파운드/달러, 위안/달러, 프랑/달러, 원/달러). 화면에는 fxPairs() 순서로
+  function fxPairs() { return firstOf(FX_PAIRS, fxLang()[1]); }
   var FOLDER_REGIONS = ["kr", "sg", "ea", "ch", "jp", "au", "ol", "sp"].concat(FX_PAIRS);
   function curRegion() {
     var r = view.region;
@@ -2804,7 +2816,7 @@
         "", hit(a.ours.score_recent || a.ours.score));
     }).join("");
     // 3) 환율 6개월 전망
-    var fxs = FX_PAIRS.filter(function (k) { return pro[k] && pro[k].ours; }).map(function (k) {
+    var fxs = fxPairs().filter(function (k) { return pro[k] && pro[k].ours; }).map(function (k) {
       var a = pro[k], g = sigGrade(a), weak = g && g.lv === "weak";
       return row("fxpro:" + k, a.meta.name, weak ? (g ? g.html : "") : chip(a.ours.now.signal, "asset") + (g ? g.html : ""),
         "", hit(a.ours.score_recent || a.ours.score));
@@ -3739,9 +3751,9 @@
   }
   function fxFlagKey(b, q) { var f = (pro && pro.fx_flag) || {}; for (var k in f) if (f[k] === b + "/" + q) return k; return null; }
   function fxCur() {
-    if (!view.fxb || !view.fxq) {
-      var p0 = pro && pro[view.fxp || "kw"], pc = ((p0 && p0.pair) || "USD/KRW").split("/");
-      view.fxb = pc[0]; view.fxq = pc[1];
+    if (!view.fxb || !view.fxq) {  // 아직 안 골랐으면 언어의 대표 통화쌍 (저장하지 않아야 언어를 바꿀 때 따라간다)
+      var p0 = pro && pro[fxLang()[1]], pc = ((p0 && p0.pair) || "USD/KRW").split("/");
+      return { b: pc[0], q: pc[1] };
     }
     return { b: view.fxb, q: view.fxq };
   }
@@ -3760,11 +3772,12 @@
   }
   function fxName(x) { return { ko: x.ko, en: x.en }; }
   function pairSwitch() {
-    var c = fxCur(), codes = fxCodes();
+    var c = fxCur(), codes = fxCodes(), home = fxLang()[0];
+    codes = codes.filter(function (x) { return x.code === home; }).concat(codes.filter(function (x) { return x.code !== home; }));
     var opts = function (sel) {
       return codes.map(function (x) { return '<option value="' + x.code + '"' + (x.code === sel ? " selected" : "") + ">" + x.code + " · " + esc(tt(fxName(x))) + "</option>"; }).join("");
     };
-    var quick = FX_PAIRS.filter(function (k) { return pro && pro[k]; }).map(function (k) {
+    var quick = fxPairs().filter(function (k) { return pro && pro[k]; }).map(function (k) {
       var on = fxKey(c) === k;
       return '<button type="button" data-fxp="' + k + '" aria-pressed="' + on + '">' + t(pro[k].meta.name) + "</button>";
     }).join("");
@@ -4692,8 +4705,8 @@
   function adminOpsView() {  // 운영 기록 (supabase/ops.sql · fed_model/ops_log.py)
     var ops = admin.ops;
     var head = '<section class="card"><h2>' + t({ ko: "운영 기록", en: "Operations log" }) + '</h2><p class="sub">' +
-      t({ ko: "서버 작업이 끝날 때마다 남는 기록입니다. 매일 업데이트(한국 시간 아침 7시)와 PRO 업데이트(3시간마다)의 성공·실패와, 받지 못한 자료를 보여 줍니다.",
-          en: "One entry per server run: the daily update (7am KST) and the PRO update (every three hours), with success or failure and any data that couldn't be fetched." }) + "</p>";
+      t({ ko: "서버 작업이 끝날 때마다 남는 기록입니다. 매일 업데이트(한국 시간 아침 7시)와 PRO 업데이트(6시간마다)의 성공·실패와, 받지 못한 자료를 보여 줍니다.",
+          en: "One entry per server run: the daily update (7am KST) and the PRO update (every six hours), with success or failure and any data that couldn't be fetched." }) + "</p>";
     if (ops === false) return head + '<p class="note">' + t({ ko: "운영 기록을 보려면 Supabase에서 supabase/ops.sql 을 한 번 실행하세요.", en: "Run supabase/ops.sql in Supabase once to see the log." }) + "</p></section>";
     if (!ops) return head + '<p class="note">' + t({ ko: "불러오는 중…", en: "Loading…" }) + "</p></section>";
     if (!ops.length) return head + '<p class="note">' + t({ ko: "아직 기록이 없습니다. 다음 서버 작업부터 쌓입니다.", en: "No entries yet. They start with the next server run." }) + "</p></section>";
@@ -4749,7 +4762,7 @@
         : asset
         ? "<li>" + t({ ko: "금·석유·S&P 500의 가격 통계와 7일~전체 기간 그래프", en: "Gold, oil and S&P 500 statistics with 7-day to all-history charts" }) + "</li>" +
           "<li>" + t({ ko: "신호 공식별 과거 일치율과 6개월 전망", en: "Track records of signal formulas and a six-month outlook" }) + "</li>" +
-          "<li>" + t({ ko: "세계은행·EIA·투자은행 전망 모음 (3시간마다 갱신)", en: "World Bank, EIA and bank forecasts (refreshed every three hours)" }) + "</li>"
+          "<li>" + t({ ko: "세계은행·EIA·투자은행 전망 모음 (6시간마다 갱신)", en: "World Bank, EIA and bank forecasts (refreshed every six hours)" }) + "</li>"
         : "<li>" + t({ ko: "테일러·옐런 등 유명 경제학자 금리 공식이 지금 가리키는 방향", en: "Where famous economists' rate formulas (Taylor, Yellen and more) point now" }) + "</li>" +
           "<li>" + t({ ko: "공식별 과거 일치율과 '우리 공식' 종합 신호", en: "Each formula's track record and our blended signal" }) + "</li>" +
           "<li>" + t({ ko: "미국·한국·유럽·일본·스위스·싱가포르 등 나라별 폴더", en: "Folders for the US, Korea, euro area, Japan, Switzerland, Singapore and more" }) + "</li>") + "</ul>" +
@@ -4759,8 +4772,8 @@
     var s = auth.session, msg = auth.msg ? '<p class="note warn">' + t(auth.msg) + "</p>" : "";
     var body;
     if (s && auth.nodata) {
-      body = '<p class="lead-p">' + t({ ko: s.email + " · PRO 회원 확인됐습니다. 그런데 서버에 아직 데이터가 없습니다. 3시간마다 올라가니 잠시 뒤 다시 확인하세요.",
-        en: s.email + " · PRO membership confirmed, but the server has no data yet. It uploads every three hours; check again shortly." }) + "</p>" +
+      body = '<p class="lead-p">' + t({ ko: s.email + " · PRO 회원 확인됐습니다. 그런데 서버에 아직 데이터가 없습니다. 6시간마다 올라가니 잠시 뒤 다시 확인하세요.",
+        en: s.email + " · PRO membership confirmed, but the server has no data yet. It uploads every six hours; check again shortly." }) + "</p>" +
         '<div class="btn-row"><button type="button" class="refresh" data-auth="retry">' + t({ ko: "다시 확인", en: "Check again" }) + "</button>" +
         '<button type="button" class="refresh" data-auth="logout">' + t({ ko: "로그아웃", en: "Sign out" }) + "</button></div>";
     } else if (s && auth.member === false) {
@@ -4778,8 +4791,8 @@
         '<button type="button" class="linkbtn" data-auth="' + (signup ? "tosignin" : "tosignup") + '">' + t(signup ? { ko: "이미 계정이 있어요", en: "I have an account" } : { ko: "처음이에요 (가입)", en: "New here? Create an account" }) + "</button>" + (signup ? "" : forgotLink()) + "</div></form>";
     }
     return '<section class="card"><h2>' + t({ ko: "PRO 로그인", en: "PRO sign-in" }) + ' <span class="pro-badge">PRO</span></h2>' +
-      '<p class="sub">' + t({ ko: "경제학자·자산·환율 폴더는 PRO 회원 전용입니다. 이메일과 비밀번호로 로그인하세요. 데이터는 3시간마다 갱신됩니다.",
-        en: "Economist, asset and currency folders are for PRO members. Sign in with your email and password. Data refreshes every three hours." }) + "</p>" + body + msg + "</section>";
+      '<p class="sub">' + t({ ko: "경제학자·자산·환율 폴더는 PRO 회원 전용입니다. 이메일과 비밀번호로 로그인하세요. 데이터는 6시간마다 갱신됩니다.",
+        en: "Economist, asset and currency folders are for PRO members. Sign in with your email and password. Data refreshes every six hours." }) + "</p>" + body + msg + "</section>";
   }
   function authBar() {
     if (!serverOn() || !auth.session) return "";
@@ -4866,6 +4879,7 @@
     var sel = e.target.closest && e.target.closest("[data-fxsel]");
     if (!sel) return;
     var cur = fxCur(), side = sel.dataset.fxsel, v = sel.value;
+    view.fxb = cur.b; view.fxq = cur.q;
     if (side === "b") { if (v === cur.q) view.fxq = cur.b; view.fxb = v; } else { if (v === cur.b) view.fxb = cur.q; view.fxq = v; }
     view.folder = null; render();
   });
@@ -4987,8 +5001,8 @@
       if (b.classList.contains("mn-lang")) openMenu(false);
       extSet({ lang: b.dataset.lang });
       pushSync(); mailSync();
-      if (view.tab === "calc") { view.calc = null; render(); }  // 금액 단위(만원/$)가 언어를 따라간다
-      if ((!view.fxBase && view.tab === "all" && data && data.fx) || (view.tab === "all" && extOn())) render();  // 환율 기본 기준(한국어=원, 영어=달러)이 언어를 따라가도록
+      view.calc = null;  // 금액 단위(만원/$)가 언어를 따라간다
+      render();  // 선택 상자·그래프 축처럼 tt()로 한 언어만 그려 둔 글자와 환율 기본 기준(한국어=원, 영어=달러)이 언어를 따라가도록
       return;
     }
     if (e.target.closest("[data-refresh]")) { load(); return; }
@@ -5065,7 +5079,7 @@
     if (gob) {  // PRO 전체의 줄: "탭:세부" (pro:kr, assets:au, fxpro:kw)
       var gp = gob.dataset.go.split(":");
       view.tab = gp[0]; view.folder = null;
-      if (gp[0] === "pro") view.region = gp[1]; else if (gp[0] === "assets") view.asset = gp[1]; else if (gp[0] === "fxpro") { view.fxp = gp[1]; var gpc = ((pro && pro[gp[1]] && pro[gp[1]].pair) || "USD/KRW").split("/"); view.fxb = gpc[0]; view.fxq = gpc[1]; }
+      if (gp[0] === "pro") view.region = gp[1]; else if (gp[0] === "assets") view.asset = gp[1]; else if (gp[0] === "fxpro") { var gpc = ((pro && pro[gp[1]] && pro[gp[1]].pair) || "USD/KRW").split("/"); view.fxb = gpc[0]; view.fxq = gpc[1]; }
       render(); scrollTo(0, 0); return;
     }
     if (e.target.closest("[data-menu-close]") || e.target.classList.contains("mn-sheet")) { openMenu(false); return; }
@@ -5110,8 +5124,8 @@
     if (fp0) { view.fxPick = fp0.dataset.fxpick; render(); return; }
     var fpb = e.target.closest("[data-fxp]");
     if (fpb) {
-      view.fxp = fpb.dataset.fxp; view.folder = null;
-      var fpc = ((pro && pro[view.fxp] && pro[view.fxp].pair) || "USD/KRW").split("/"); view.fxb = fpc[0]; view.fxq = fpc[1];
+      view.folder = null;
+      var fpc = ((pro && pro[fpb.dataset.fxp] && pro[fpb.dataset.fxp].pair) || "USD/KRW").split("/"); view.fxb = fpc[0]; view.fxq = fpc[1];
       render(); return;
     }
     if (e.target.closest("[data-fxswap]")) { var sw0 = fxCur(); view.fxb = sw0.q; view.fxq = sw0.b; view.folder = null; render(); return; }
