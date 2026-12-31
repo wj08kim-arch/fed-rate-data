@@ -879,7 +879,7 @@
     { k: "fx:JPY/KRW@100", n: { ko: "원/100엔 (JPY/KRW)", en: "100 JPY/KRW" } }, { k: "fx:CNY/KRW", n: { ko: "원/위안 (CNY/KRW)", en: "CNY/KRW" } },
     { k: "fx:EUR/USD", n: { ko: "유로/달러 (EUR/USD)", en: "EUR/USD" } }, { k: "fx:USD/JPY", n: { ko: "엔/달러 (USD/JPY)", en: "USD/JPY" } },
     { k: "fx:GBP/USD", n: { ko: "파운드/달러 (GBP/USD)", en: "GBP/USD" } }, { k: "fx:USD/CNY", n: { ko: "위안/달러 (USD/CNY)", en: "USD/CNY" } },
-    { k: "fx:USD/CHF", n: { ko: "프랑/달러 (USD/CHF)", en: "USD/CHF" } },
+    { k: "fx:USD/CHF", n: { ko: "프랑/달러 (USD/CHF)", en: "USD/CHF" } }, { k: "fx:USD/MYR", n: { ko: "링깃/달러 (USD/MYR)", en: "USD/MYR" } },
     { k: "au", n: { ko: "금 ($/온스)", en: "Gold ($/oz)" }, pro: true }, { k: "ol", n: { ko: "유가 브렌트 ($/배럴)", en: "Oil, Brent ($/bbl)" }, pro: true },
     { k: "sp", n: { ko: "S&P 500", en: "S&P 500" }, pro: true },
     // 지표 조건 알림 (fed_model/push_send.py ind_values · 매일 아침 확인)
@@ -905,7 +905,7 @@
   var alerts = { rows: null, busy: false, msg: null, loading: false, item: null, op: "below", target: "" };
   function alertItems() {  // 그 언어권 통화의 환율 먼저, 원화 환율은 한국어가 아니면 환율 중 맨 뒤
     var home = fxLang()[0], rank = function (x) { return x.k.indexOf("fx:") !== 0 ? 3 : home !== "KRW" && x.k.indexOf("KRW") > 0 ? 2 : x.k.indexOf(home) > 0 ? 0 : 1; };
-    return ALERT_ITEMS.slice().sort(function (a, b) { return rank(a) - rank(b); });
+    return ALERT_ITEMS.filter(function (x) { return x.k !== "fx:USD/MYR" || fxHas("MYR"); }).sort(function (a, b) { return rank(a) - rank(b); });
   }
   function alertSel() { return alerts.item || alertItems()[0].k; }  // 아직 안 골랐으면 목록의 첫 항목
   function alertItem(k) { return ALERT_ITEMS.filter(function (x) { return x.k === k; })[0]; }
@@ -2360,15 +2360,16 @@
 
   // ---------- 주요 통화 환율 (전체 탭) ----------
   var FX_NAME = { USD: { ko: "달러", en: "US dollar" }, EUR: { ko: "유로", en: "Euro" }, JPY: { ko: "엔", en: "Japanese yen" },
-                  GBP: { ko: "파운드", en: "British pound" }, CNY: { ko: "위안", en: "Chinese yuan" }, KRW: { ko: "원", en: "Korean won" }, CHF: { ko: "프랑", en: "Swiss franc" } };
+                  GBP: { ko: "파운드", en: "British pound" }, CNY: { ko: "위안", en: "Chinese yuan" }, KRW: { ko: "원", en: "Korean won" }, CHF: { ko: "프랑", en: "Swiss franc" }, MYR: { ko: "링깃", en: "Malaysian ringgit" } };
   var FX_UNIT = { USD: { ko: "달러", en: "USD" }, EUR: { ko: "유로", en: "EUR" }, JPY: { ko: "엔", en: "JPY" }, GBP: { ko: "파운드", en: "GBP" },
-                  CNY: { ko: "위안", en: "CNY" }, KRW: { ko: "원", en: "KRW" }, CHF: { ko: "프랑", en: "CHF" } };
-  var FX_ORDER = ["USD", "EUR", "JPY", "GBP", "CNY", "CHF", "KRW"];  // 세계 거래량 순. 화면에는 fxOrder()로 그 언어의 통화를 맨 앞에 둔다
+                  CNY: { ko: "위안", en: "CNY" }, KRW: { ko: "원", en: "KRW" }, CHF: { ko: "프랑", en: "CHF" }, MYR: { ko: "링깃", en: "MYR" } };
+  var FX_ORDER = ["USD", "EUR", "JPY", "GBP", "CNY", "CHF", "KRW", "MYR"];  // 세계 거래량 순. 화면에는 fxOrder()로 그 언어의 통화를 맨 앞에 둔다
   // 언어 → [그 언어권의 통화, 대표 통화쌍]. 나머지(es·fr·de·nl)는 유로
-  var FX_LANG = { ko: ["KRW", "kw"], en: ["USD", "eu"], zh: ["CNY", "cy"], ja: ["JPY", "jy"], ms: ["USD", "eu"] };  // 말레이어: 링깃이 20개 통화에 없어 달러
-  function fxLang() { return FX_LANG[root.lang] || ["EUR", "eu"]; }
+  var FX_LANG = { ko: ["KRW", "kw"], en: ["USD", "eu"], zh: ["CNY", "cy"], ja: ["JPY", "jy"], ms: ["MYR", "usdmyr"] };
+  function fxHas(c) { return c === "USD" || !!(data && data.fx && data.fx.daily[c]); }  // 저장해 둔 옛 자료에는 링깃이 없다
+  function fxLang() { var x = FX_LANG[root.lang] || ["EUR", "eu"]; return x[0] !== "MYR" || fxHas("MYR") ? x : FX_LANG.en; }
   function firstOf(list, x) { return [x].concat(list.filter(function (y) { return y !== x; })); }
-  function fxOrder() { return firstOf(FX_ORDER, fxLang()[0]); }
+  function fxOrder() { return firstOf(FX_ORDER, fxLang()[0]).filter(fxHas); }
   var PXSRC = {};  // 기간 버튼이 다시 그릴 가격 그래프 원본 (자산 폴더·환율)
   function fxBase() { return view.fxBase || fxLang()[0]; }
   function fxPick(base) { var p = view.fxPick; return p && p !== base ? p : base === "USD" ? "EUR" : "USD"; }
@@ -2482,7 +2483,7 @@
           { ko: "회색 글씨: 다음 금리 결정일 · 남은 날", en: "Grey: next decision date · days left" }],
         [{ ko: "PRO 폴더", en: "PRO folders" }, proOn ? item("proall", { ko: "전체", en: "All PRO" }, "", true, { ko: "세 폴더의 지금 신호 한눈에", en: "Every PRO signal at a glance" }) + item("pro", UI.tabPro, "", true, { ko: "경제학자 방식별 전망·성적", en: "Calls by economist method" }) +
           ((pro && pro.au) || !pro ? item("assets", UI.tabAssets, "", true, { ko: "금·유가·S&P 500", en: "Gold, oil, S&P 500" }) : "") +
-          ((pro && pro.kw) || !pro ? item("fxpro", UI.tabFx, "", true, { ko: "20개 통화 · 기준 통화 고르기", en: "20 currencies, pick any base" }) : "") : ""]
+          ((pro && pro.kw) || !pro ? item("fxpro", UI.tabFx, "", true, { ko: "21개 통화 · 기준 통화 고르기", en: "21 currencies, pick any base" }) : "") : ""]
       ].filter(function (g) { return g[1]; });
       var curName = view.tab === "all" ? UI.tabAll : view.tab === "countries" ? { ko: "나라별 금리", en: "Countries" } : view.tab === "proall" ? { ko: "PRO", en: "PRO" } : view.tab === "admin" ? { ko: "관리자", en: "Admin" } : view.tab === "sethome" ? { ko: "첫 화면 편집", en: "Edit home screen" } : view.tab === "account" ? { ko: "계정", en: "Account" } : view.tab === "card" ? ((HOME_CARDS.filter(function (x) { return x[0] === view.card; })[0] || [0, { ko: "전체", en: "Home" }])[1]) : view.tab === "setalert" ? { ko: "알림", en: "Notifications" } : view.tab === "method" ? { ko: "방법론", en: "Methodology" } : view.tab === "overview" ? UI.tabOverview : view.tab === "calc" ? { ko: "내 돈 계산기", en: "Calculator" } :
         view.tab === "pro" ? UI.tabPro : view.tab === "assets" ? UI.tabAssets : view.tab === "fxpro" ? UI.tabFx :
@@ -2540,7 +2541,7 @@
           '<div class="mn-top"><b>PRO</b><button type="button" class="mn-x" data-menu-close aria-label="' + esc(tt({ ko: "닫기", en: "Close" })) + '">✕</button></div>' +
           '<div class="mn-group">' + item("proall", { ko: "PRO 전체", en: "All PRO" }, "", false, { ko: "세 폴더의 지금 신호 한눈에", en: "Every PRO signal at a glance" }) + item("pro", UI.tabPro, "", true, { ko: "경제학자 방식별 전망·성적", en: "Calls by economist method" }) +
           ((pro && pro.au) || !pro ? item("assets", UI.tabAssets, "", true, { ko: "금·유가·S&P 500", en: "Gold, oil, S&P 500" }) : "") +
-          ((pro && pro.kw) || !pro ? item("fxpro", UI.tabFx, "", true, { ko: "20개 통화 · 기준 통화 고르기", en: "20 currencies, pick any base" }) : "") + "</div></div></div>" : "");
+          ((pro && pro.kw) || !pro ? item("fxpro", UI.tabFx, "", true, { ko: "21개 통화 · 기준 통화 고르기", en: "21 currencies, pick any base" }) : "") + "</div></div></div>" : "");
     }
     return "<header><div class=\"brand\"><h1>" + t(UI.title) + "</h1>" +
       (data ? '<span class="meta">' + (updTime() ? t({ ko: "{d} 갱신", en: "Updated {d}" }, { d: updTime() }) : t(UI.asof, { d: data.meta.generated })) + (fromCache ? " · " + t(UI.offline) : "") + "</span>" : "") +
@@ -2632,7 +2633,7 @@
   function stLike(rg) { return !!rg && (rg.mode === "stance" || rg.mode === "asset"); }
   function regionOf(key) {
     if (!pro) return null;
-    var m = key && /^([a-z]{6}|[a-z]{2})_/.exec(key);  // 'kw_trend', 'eurkrw_trend'(20개 통화 조합)
+    var m = key && /^([a-z]{6}|[a-z]{2})_/.exec(key);  // 'kw_trend', 'eurkrw_trend'(21개 통화 조합)
     return m && FOLDER_REGIONS.indexOf(m[1]) >= 0 && pro[m[1]] ? pro[m[1]] : pro;
   }
   function findFolder(key) {
@@ -3743,7 +3744,7 @@
         '<span class="f-foot">' + chip(q.ours.now.signal, "asset") + '<span class="lab">' + t({ ko: "공식 " + q.folders.length + "개", en: q.folders.length + " formulas" }) + "</span></span></button>";
     }).join("")) + "</div>";
   }
-  // ---------- 환율 폴더: 20개 통화 중 아무 두 통화 (기준 통화 1단위 = ? 상대 통화) ----------
+  // ---------- 환율 폴더: 21개 통화 중 아무 두 통화 (기준 통화 1단위 = ? 상대 통화) ----------
   // 6개 대표 통화쌍은 pro.json 안에 있고, 나머지 조합은 고를 때 서버(pro/fx/<키>.json)에서 받는다
   var fxc = { busy: {}, err: {} };
   function fxCodes() {
@@ -3752,7 +3753,9 @@
   function fxFlagKey(b, q) { var f = (pro && pro.fx_flag) || {}; for (var k in f) if (f[k] === b + "/" + q) return k; return null; }
   function fxCur() {
     if (!view.fxb || !view.fxq) {  // 아직 안 골랐으면 언어의 대표 통화쌍 (저장하지 않아야 언어를 바꿀 때 따라간다)
-      var p0 = pro && pro[fxLang()[1]], pc = ((p0 && p0.pair) || "USD/KRW").split("/");
+      var k0 = fxLang()[1];
+      if (k0 === "usdmyr" && fxCodes().some(function (x) { return x.code === "MYR"; })) return { b: "USD", q: "MYR" };  // pro.json 밖의 통화쌍이라 고르면 따로 받는다
+      var p0 = pro && (pro[k0] || pro.eu), pc = ((p0 && p0.pair) || "USD/KRW").split("/");
       return { b: pc[0], q: pc[1] };
     }
     return { b: view.fxb, q: view.fxq };
@@ -3782,7 +3785,7 @@
       return '<button type="button" data-fxp="' + k + '" aria-pressed="' + on + '">' + t(pro[k].meta.name) + "</button>";
     }).join("");
     return '<section class="card fxpick"><h2>' + t({ ko: "통화 고르기", en: "Choose currencies" }) + '</h2><p class="sub">' +
-      t({ ko: "기준 통화 1단위가 상대 통화로 얼마인지 봅니다. 세계에서 가장 많이 거래되는 20개 통화 중에서 고르세요.", en: "See what one unit of the base currency is worth in the other. Pick from the world's 20 most traded currencies." }) + "</p>" +
+      t({ ko: "기준 통화 1단위가 상대 통화로 얼마인지 봅니다. 세계에서 많이 거래되는 21개 통화 중에서 고르세요.", en: "See what one unit of the base currency is worth in the other. Pick from 21 widely traded currencies." }) + "</p>" +
       '<div class="fxsel"><label><span>' + t({ ko: "기준 통화", en: "Base currency" }) + '</span><select data-fxsel="b">' + opts(c.b) + "</select></label>" +
       '<button type="button" class="fxswap" data-fxswap aria-label="' + esc(tt({ ko: "두 통화 바꾸기", en: "Swap currencies" })) + '">⇄</button>' +
       "<label><span>" + t({ ko: "상대 통화", en: "Quote currency" }) + '</span><select data-fxsel="q">' + opts(c.q) + "</select></label></div>" +
@@ -4756,7 +4759,7 @@
     return '<section class="card"><h2>' + t(asset ? UI.tabAssets : fxt ? UI.tabFx : UI.tabPro) + ' <span class="pro-badge">PRO</span></h2>' +
       '<p class="lead-p">' + t({ ko: "PRO는 앱에서 로그인한 회원만 볼 수 있습니다.", en: "PRO is available to signed-in members in the app." }) + "</p>" +
       '<ul class="plain">' + (fxt
-        ? "<li>" + t({ ko: "세계에서 가장 많이 거래되는 20개 통화를 원하는 기준 통화로 — 통계와 확대 그래프", en: "The world's 20 most traded currencies against any base you choose, with statistics and zoomable charts" }) + "</li>" +
+        ? "<li>" + t({ ko: "세계에서 많이 거래되는 21개 통화를 원하는 기준 통화로 — 통계와 확대 그래프", en: "21 widely traded currencies against any base you choose, with statistics and zoomable charts" }) + "</li>" +
           "<li>" + t({ ko: "추세·금리차·구매력평가 공식의 과거 일치율과 6개월 전망, 시장 내재 선물환", en: "Track records of trend, rate-gap and PPP signals, a six-month outlook and market-implied forwards" }) + "</li>" +
           "<li>" + t({ ko: "투자은행 전망과 중앙은행·재무부 발언 요약 (출처 링크)", en: "Bank forecasts and summarized central-bank and finance-ministry remarks (with sources)" }) + "</li>"
         : asset
